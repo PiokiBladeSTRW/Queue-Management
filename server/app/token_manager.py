@@ -1,10 +1,16 @@
+from server.app.signal import Signal
+
 class TokenManager:
 
     def __init__(self):
         self.queue = []
 
+        self.queue_changed = Signal()
+
     def join(self, token):
         self.queue.append( token )
+        self.queue_changed.emit()
+
         return (self.get_length() - 1)
 
     def leave(self):
@@ -16,6 +22,7 @@ class TokenManager:
         for token in self.queue:
             token.update_pos()
 
+        self.queue_changed.emit()
         return leaving_token
 
     def cancel(self, id:int):
@@ -34,7 +41,7 @@ class TokenManager:
         for elem in range(cancel_pos, self.get_length()):
             self.queue[elem].update_pos()            
                 
-
+        self.queue_changed.emit()
 
     def view(self):
         queue_data = []
