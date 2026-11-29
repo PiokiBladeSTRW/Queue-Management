@@ -4,13 +4,10 @@ from pydantic import BaseModel
 
 from server.app.token_model import Token
 from server.app.token_manager import TokenManager
-import server.app.database as db
-
 
 # Setup
 apiApp = FastAPI()
 manager = TokenManager()
-db.setup_database()
 
 apiApp.add_middleware(
     CORSMiddleware,
@@ -25,19 +22,6 @@ class CreateTokenRequest(BaseModel):
     user_name: str = "Guest"
 
 
-# Bring Queue from DB
-receiving_token = db.get_receiving_token()
-tokens = db.get_waiting_tokens()
-
-# (id, disp_id, user_name, issued_at)
-for stored_token in (receiving_token+tokens):
-    token = Token(stored_token[2])
-    token.set_default(stored_token[0], stored_token[1], stored_token[3])
-
-    pos = manager.join(token)
-    token.join(stored_token[3], pos)
-
-
 @apiApp.post("/create-token")
 def create_token(request: CreateTokenRequest):
     token = Token(request.user_name)
@@ -48,6 +32,7 @@ def leave_token():
 
     try:
         manager.leave()
+        receiving_token = manager.get_receiving_service_token()
 
         return {
             'id': receiving_token.id,
