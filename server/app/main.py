@@ -41,15 +41,7 @@ for stored_token in (receiving_token+tokens):
 @apiApp.post("/create-token")
 def create_token(request: CreateTokenRequest):
     token = Token(request.user_name)
-    main_id, disp_id, issued_time = db.add_token(request.user_name)
-
-    token.set_default(main_id, disp_id)
-    
-    position = manager.join(token)
-    token.join(issued_time, position)
-
-    if(position == 0):
-        db.change_status(main_id, "In Service")
+    manager.join(token)
 
 @apiApp.post("/exit-token")
 def leave_token():

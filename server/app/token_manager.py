@@ -22,9 +22,18 @@ class TokenManager:
             token.join(stored_token[3], self.join(token))
 
 
-    def join(self, token):
+    def join(self, token: Token):
         self.queue.append( token )
-        return (self.get_length() - 1)
+
+        main_id, disp_id, issued_time = db.add_token(token.user_name)
+        token.set_default(main_id, disp_id)
+
+        token.join(issued_time, self.join(token))
+
+        if( self.get_length == 1):
+            db.change_status(main_id, "In Service")
+
+        #return (self.get_length() - 1)
 
     def leave(self):
         if(self.get_length() == 0):
