@@ -86,7 +86,7 @@ def add_token(user_name: str, status="Waiting"):
     conn.commit()
     conn.close()
 
-    return (token_id, display_id, issued_at)
+    return (token_id, display_id)
 
 
 # change token status and record timestamps

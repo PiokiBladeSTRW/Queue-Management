@@ -15,24 +15,19 @@ class TokenManager:
         tokens_in_queue = db.get_waiting_tokens()
 
 
-        # stored_token -> (id, disp_id, user_name, issued_at)
+        # stored_token -> (id, disp_id, user_name)
         for stored_token in (receiving_token + tokens_in_queue):
             token = Token(stored_token[2])
-            token.set_default(stored_token[0], stored_token[1], stored_token[3])
-
-            token.join(stored_token[3], self.join(token))
+            token.join(self.join(token), stored_token[0], stored_token[1])
 
 
     def join(self, token: Token):
         self.queue.append( token )
 
-        main_id, disp_id, issued_time = db.add_token(token.user_name)
-        token.set_default(main_id, disp_id)
-
-        token.join(issued_time, self.join(token))
+        token.join(self.get_length() - 1, *db.add_token(token.user_name))
 
         if( self.get_length == 1):
-            db.change_status(main_id, "In Service")
+            db.change_status(token.id, "In Service")
 
     def leave(self):
         if(self.get_length() == 0):
