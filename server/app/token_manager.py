@@ -39,8 +39,7 @@ class TokenManager:
         for token in self.queue:
             token.update_pos()
 
-        receiving_token = self.get_receiving_service_token()
-        db.change_status(receiving_token.id, "In Service")
+        db.change_status(self.get_receiving_service_token().id, "In Service")
 
     def cancel(self, id:int):
         cancel_pos = -1
