@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -36,6 +36,35 @@ for stored_token in (receiving_token+tokens):
 
     pos = manager.join(token)
     token.join(stored_token[3], pos)
+
+
+class WebsocketConnection:
+    def __init__(self):
+        self.active_connection: WebSocket = None
+
+    async def connect(self, ws: WebSocket):
+        await ws.accept()
+        self.active_connection = ws
+
+    async def update_queue(self):
+        await self.active_connection.send_json({
+            "type": "QUEUE_UPDATE",
+            "data": {
+
+            }
+        })
+
+@apiApp.websocket("/ws")
+async def ws_endpoint(websocket: WebSocket):
+    await websocket.accept()
+
+    try:
+        while True:
+            await websocket.receive_text()
+
+    except:
+        print("Websocket Disconnected")
+
 
 
 @apiApp.post("/create-token")
