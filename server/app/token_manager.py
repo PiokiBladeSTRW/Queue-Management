@@ -5,9 +5,10 @@ class TokenManager:
 
     def __init__(self):
         self.queue = []
-        db.setup_database()
 
+        db.setup_database()
         self.getQueueFromDB()
+
 
     def getQueueFromDB(self):
         receiving_token = db.get_receiving_token()
@@ -32,8 +33,6 @@ class TokenManager:
 
         if( self.get_length == 1):
             db.change_status(main_id, "In Service")
-
-        #return (self.get_length() - 1)
 
     def leave(self):
         if(self.get_length() == 0):
@@ -61,29 +60,15 @@ class TokenManager:
         if(cancel_pos == -1):
             raise ValueError("Invalid Request! No user of such ID")
 
+
         for elem in range(cancel_pos, self.get_length()):
             self.queue[elem].update_pos()            
 
         db.change_status(id, "Cancelled")
-
         if(cancel_pos == 0):
             db.change_status(self.get_receiving_service_token().id, "In Service")
+
             
-                
-
-
-    def view(self):
-        queue_data = []
-
-        for i in range(self.get_length()):
-            queue_dict= {
-                "id": self.queue[i].id,
-                "disp_id": self.queue[i].display_id,
-                "name": self.queue[i].user_name
-            }
-            queue_data.append(queue_dict)
-            
-        return queue_data
 
 
     def get_receiving_service_token(self):
@@ -92,8 +77,6 @@ class TokenManager:
 
         raise IndexError("Invalid Request! Queue is Empty")
 
-
-    
     def get_info(self, disp_id: str):
 
         for token in self.queue:
@@ -113,3 +96,16 @@ class TokenManager:
     
     def is_empty(self):
         return self.get_length() == 0
+
+    def view(self):
+        queue_data = []
+
+        for i in range(self.get_length()):
+            queue_dict= {
+                "id": self.queue[i].id,
+                "disp_id": self.queue[i].display_id,
+                "name": self.queue[i].user_name
+            }
+            queue_data.append(queue_dict)
+            
+        return queue_data
