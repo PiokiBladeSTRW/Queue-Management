@@ -47,12 +47,8 @@ def create_token(request: CreateTokenRequest):
 def leave_token():
 
     try:
-        left_token = manager.leave()
-        db.change_status(left_token.id, "Served")
-
-        receiving_token: Token = manager.get_receiving_service_token()    
-        db.change_status(receiving_token.id, "In Service")
-
+        manager.leave()
+        
         return {
             'id': receiving_token.id,
             'disp_id': receiving_token.display_id,

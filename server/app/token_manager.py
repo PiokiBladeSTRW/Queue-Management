@@ -40,11 +40,13 @@ class TokenManager:
             raise IndexError("Invalid Request! Queue is Empty!")
 
         leaving_token = self.queue.pop( 0 )
+        db.change_status(leaving_token.id, "Served")
 
         for token in self.queue:
             token.update_pos()
 
-        return leaving_token
+        receiving_token = self.get_receiving_service_token()
+        db.change_status(receiving_token.id, "In Service")
 
     def cancel(self, id:int):
         cancel_pos = -1
