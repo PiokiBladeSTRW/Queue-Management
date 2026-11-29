@@ -1,7 +1,26 @@
+from token_model import Token
+import server.app.database as db
+
 class TokenManager:
 
     def __init__(self):
         self.queue = []
+        db.setup_database()
+
+        self.getQueueFromDB()
+
+    def getQueueFromDB(self):
+        receiving_token = db.get_receiving_token()
+        tokens_in_queue = db.get_waiting_tokens()
+
+
+        # stored_token -> (id, disp_id, user_name, issued_at)
+        for stored_token in (receiving_token + tokens_in_queue):
+            token = Token(stored_token[2])
+            token.set_default(stored_token[0], stored_token[1], stored_token[3])
+
+            token.join(stored_token[3], self.join(token))
+
 
     def join(self, token):
         self.queue.append( token )
