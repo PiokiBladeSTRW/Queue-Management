@@ -63,6 +63,12 @@ class TokenManager:
 
         for elem in range(cancel_pos, self.get_length()):
             self.queue[elem].update_pos()            
+
+        db.change_status(id, "Cancelled")
+
+        if(cancel_pos == 0):
+            db.change_status(self.get_receiving_service_token().id, "In Service")
+            
                 
 
 

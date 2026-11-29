@@ -48,7 +48,7 @@ def leave_token():
 
     try:
         manager.leave()
-        
+
         return {
             'id': receiving_token.id,
             'disp_id': receiving_token.display_id,
@@ -61,12 +61,7 @@ def leave_token():
 @apiApp.post("/cancel-token/{id}")
 def cancel_token(id: int):
     try:
-        inital_receiving_tok = manager.get_receiving_service_token()
-        result = manager.cancel(id)
-        db.change_status(id, "Cancelled")
-
-        final_receiving_tok = manager.get_receiving_service_token()
-        db.change_status(final_receiving_tok.id, "In Service")
+        manager.cancel(id)
 
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
