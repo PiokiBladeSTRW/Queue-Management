@@ -30,23 +30,27 @@ class WebsocketConnection:
         await ws.accept()
         self.active_connection = ws
 
-    async def update_queue(self):
-        await self.active_connection.send_json({
-            "type": "QUEUE_UPDATE",
-            "data": {
+        manager.queue_changed.callback = self.update_queue
 
-            }
-        })
+    async def update_queue(self):
+        if(self.active_connection):
+            await self.active_connection.send_json({
+                "type": "QUEUE_UPDATE",
+                "data": manager.view()
+            })
+
+ws_conn = WebsocketConnection()
 
 @apiApp.websocket("/ws")
 async def ws_endpoint(websocket: WebSocket):
-    await websocket.accept()
+    ws_conn.connect(websocket)
 
     try:
         while True:
             await websocket.receive_text()
 
     except:
+        ws_conn.active_connection = None
         print("Websocket Disconnected")
 
 
