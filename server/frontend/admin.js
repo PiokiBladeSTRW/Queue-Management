@@ -1,36 +1,53 @@
 const API_BASE = "http://localhost:8000";
+const WS_URL = "ws://localhost:8000/ws";
+const socket = new WebSocket(WS_URL);
 
 const tableBody = document.getElementById("queue-table-body");
 const currentToken = document.getElementById("current-token");
 const customerName = document.getElementById("customer-name");
 
-//let activeTokenId = null;
 
-// Display Queue
-async function fetchQueue() {
-    try {
-        const response = await fetch(`${API_BASE}/view`);
-        const tokens = await response.json();
+// SOCKET HANDLING
+socket.onopen = () => {
+    console.log("WebSocket Connected");
+}
 
-        tableBody.innerHTML ="";
-        if(!response.ok || tokens.length == 0) {
-            tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
-            return;
-        }
-        
-        tokens.forEach(token => {
-            const row = document.createElement("tr");
-            row.innerHTML = `
-                <td class="token"> ${token.id} </td>
-                <td>${token.disp_id}</td>
-                <td>${token.name}</td>
-                </td>`;
-            tableBody.appendChild(row);
-        });
-    } catch (error) {
-        console.error("Error Fetching Queue: ", error);
+socket.onclose = () => {
+    console.log("WebSocket Disconnected");
+}
+
+socket.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    console.log("Received ", msg);
+
+    if (msg.type == "QUEUE_UPDATE") {
+        renderQueue(msg.data);
     }
 }
+
+function renderQueue(tokens) {
+    tableBody.innerHTML = "" ;
+
+    if ( !tokens || tokens.length == 0) {
+        tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
+        return;
+    }tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
+        return;
+        
+    tokens.forEach(token => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td class="token"> ${token.id} </td>
+            <td>${token.disp_id}</td>
+            <td>${token.name}</td>
+            </td>`;
+        tableBody.appendChild(row);
+    });
+}
+
+
+// API HANDLING
+
 
 // Show Next
 async function fetchFirst() {
