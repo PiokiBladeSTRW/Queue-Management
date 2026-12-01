@@ -4,13 +4,10 @@ from pydantic import BaseModel
 
 from server.app.token_model import Token
 from server.app.token_manager import TokenManager
-import server.app.database as db
-
 
 # Setup
 apiApp = FastAPI()
 manager = TokenManager()
-db.setup_database()
 
 apiApp.add_middleware(
     CORSMiddleware,
@@ -23,19 +20,6 @@ apiApp.add_middleware(
 # Request Format Specifiers
 class CreateTokenRequest(BaseModel):
     user_name: str = "Guest"
-
-
-# Bring Queue from DB
-receiving_token = db.get_receiving_token()
-tokens = db.get_waiting_tokens()
-
-# (id, disp_id, user_name, issued_at)
-for stored_token in (receiving_token+tokens):
-    token = Token(stored_token[2])
-    token.set_default(stored_token[0], stored_token[1], stored_token[3])
-
-    pos = manager.join(token)
-    token.join(stored_token[3], pos)
 
 
 class WebsocketConnection:
@@ -70,25 +54,14 @@ async def ws_endpoint(websocket: WebSocket):
 @apiApp.post("/create-token")
 def create_token(request: CreateTokenRequest):
     token = Token(request.user_name)
-    main_id, disp_id, issued_time = db.add_token(request.user_name)
-
-    token.set_default(main_id, disp_id)
-    
-    position = manager.join(token)
-    token.join(issued_time, position)
-
-    if(position == 0):
-        db.change_status(main_id, "In Service")
+    manager.join(token)
 
 @apiApp.post("/exit-token")
 def leave_token():
 
     try:
-        left_token = manager.leave()
-        db.change_status(left_token.id, "Served")
-
-        receiving_token: Token = manager.get_receiving_service_token()    
-        db.change_status(receiving_token.id, "In Service")
+        manager.leave()
+        receiving_token = manager.get_receiving_service_token()
 
         return {
             'id': receiving_token.id,
@@ -102,12 +75,7 @@ def leave_token():
 @apiApp.post("/cancel-token/{id}")
 def cancel_token(id: int):
     try:
-        inital_receiving_tok = manager.get_receiving_service_token()
-        result = manager.cancel(id)
-        db.change_status(id, "Cancelled")
-
-        final_receiving_tok = manager.get_receiving_service_token()
-        db.change_status(final_receiving_tok.id, "In Service")
+        manager.cancel(id)
 
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
