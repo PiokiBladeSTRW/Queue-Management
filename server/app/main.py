@@ -121,4 +121,7 @@ def get_info(disp_id: str):
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+CLIENT_DIR = Path(__file__).resolve().parent.parent.parent / "client"
+
+apiApp.mount("/client", StaticFiles(directory=str(CLIENT_DIR), html=True), name="client")
 apiApp.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

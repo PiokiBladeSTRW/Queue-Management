@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Queue | Join</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f7f7;
+            color: #263b3b;
+        }
+
+        header {
+            background: #087f80;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(8, 127, 128, 0.15);
+        }
+
+        header h1 {
+            font-size: 22px;
+        }
+
+        header p {
+            font-size: 12px;
+            margin-top: 4px;
+            opacity: 0.85;
+        }
+
+        main {
+            max-width: 420px;
+            margin: 28px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #e0eaea;
+            box-shadow: 0 2px 8px rgba(38, 59, 59, 0.04);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .subtext {
+            font-size: 13px;
+            color: #718080;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #cbdada;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #087f80;
+            box-shadow: 0 0 0 3px rgba(8, 127, 128, 0.12);
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 13px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-join {
+            background: #087f80;
+            color: white;
+        }
+
+        .btn-leave {
+            background: #fff0dd;
+            color: #a96812;
+            margin-top: 18px;
+        }
+
+        .ticket-box {
+            text-align: center;
+            background: #e8f5f3;
+            border: 1px solid #d2ece8;
+            border-radius: 10px;
+            padding: 24px 16px;
+            margin-bottom: 16px;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .ticket-box.your-turn {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+
+        .ticket-box p {
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            color: #607777;
+        }
+
+        .ticket-box h1 {
+            font-size: 44px;
+            color: #087f80;
+            margin: 10px 0;
+        }
+
+        .ticket-box.your-turn h1 {
+            color: #15803d;
+        }
+
+        .ticket-box span {
+            font-size: 13px;
+            color: #4f6666;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .info-box {
+            background: #f8fbfb;
+            border: 1px solid #e4eeee;
+            border-radius: 8px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .info-box p {
+            font-size: 11px;
+            color: #718080;
+        }
+
+        .info-box h3 {
+            font-size: 18px;
+            color: #087f80;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Virtual Queue</h1>
+        <p>Mobile Token Pass</p>
+    </header>
+
+    <main>
+
+        <!-- Screen 1: Join Form -->
+        <section id="join-view" class="card">
+            <h2>Join the Queue</h2>
+            <p class="subtext">Enter your name below to get a token.</p>
+
+            <form id="join-form">
+                <input id="input-name" type="text" placeholder="Your name (optional)">
+                <button id="btn-join" class="btn-join" type="submit">Get Token</button>
+            </form>
+        </section>
+
+        <!-- Screen 2: Active Ticket & Live Status -->
+        <section id="ticket-view" class="card hidden">
+            <h2 id="client-greeting">Hello!</h2>
+            <p class="subtext">Live queue status updates automatically.</p>
+
+            <div id="ticket-box" class="ticket-box">
+                <p>YOUR TOKEN</p>
+                <h1 id="my-token">--</h1>
+                <span id="my-status">Waiting in queue...</span>
+            </div>
+
+            <div class="info-row">
+                <div class="info-box">
+                    <p>People Ahead</p>
+                    <h3 id="ahead-count">-</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Est. Wait</p>
+                    <h3 id="eta-time">Nil</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Now Serving</p>
+                    <h3 id="serving-now">--</h3>
+                </div>
+            </div>
+
+            <button id="btn-leave" class="btn-leave" type="button">Leave Queue</button>
+        </section>
+
+    </main>
+
+    <script src="client.js"></script>
+
+</body>
+</html>

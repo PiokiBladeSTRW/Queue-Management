@@ -174,6 +174,6 @@ btnNext.addEventListener("click", async () => {
     }
 });
 
-const clientJoinUrl = `${window.location.origin}/admin.html`;
+const clientJoinUrl = `${window.location.origin}/client/client.html`;
 document.getElementById("qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(clientJoinUrl)}`;
 document.getElementById("qr-url").innerText = clientJoinUrl;
