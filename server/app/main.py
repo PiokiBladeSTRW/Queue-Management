@@ -29,6 +29,7 @@ class WebsocketConnection:
     async def connect(self, ws: WebSocket):
         await ws.accept()
         self.active_connection = ws
+        print("Websocket Connected")
 
         manager.queue_changed.callback = self.update_queue
 
@@ -43,7 +44,7 @@ ws_conn = WebsocketConnection()
 
 @apiApp.websocket("/ws")
 async def ws_endpoint(websocket: WebSocket):
-    ws_conn.connect(websocket)
+    await ws_conn.connect(websocket)
 
     try:
         while True:
@@ -56,12 +57,12 @@ async def ws_endpoint(websocket: WebSocket):
 
 
 @apiApp.post("/create-token")
-def create_token(request: CreateTokenRequest):
+async def create_token(request: CreateTokenRequest):
     token = Token(request.user_name)
     manager.join(token)
 
 @apiApp.post("/exit-token")
-def leave_token():
+async def leave_token():
 
     try:
         manager.leave()
@@ -77,7 +78,7 @@ def leave_token():
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
     
 @apiApp.post("/cancel-token/{id}")
-def cancel_token(id: int):
+async def cancel_token(id: int):
     try:
         manager.cancel(id)
 

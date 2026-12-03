@@ -1,4 +1,4 @@
-from token_model import Token
+from server.app.token_model import Token
 import server.app.database as db
 
 from server.app.signal import Signal

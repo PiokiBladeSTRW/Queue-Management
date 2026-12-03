@@ -31,8 +31,7 @@ function renderQueue(tokens) {
     if ( !tokens || tokens.length == 0) {
         tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
         return;
-    }tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
-        return;
+    }
         
     tokens.forEach(token => {
         const row = document.createElement("tr");
@@ -131,6 +130,6 @@ document.getElementById("btn-next").addEventListener("click", async() => {
     }
 })
 
-fetchQueue();
+//fetchQueue();
 fetchFirst();
 fetchData();

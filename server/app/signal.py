@@ -8,4 +8,5 @@ class Signal:
         self.callback = callback
 
     def emit(self):
-        asyncio.create_task(self.callback)
+        if(self.callback):
+            asyncio.create_task(self.callback())
