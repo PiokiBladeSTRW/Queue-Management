@@ -34,6 +34,8 @@ class TokenManager:
 
         self.queue_changed.emit()
 
+        return self.get_length() -1
+
     def leave(self):
         if(self.get_length() == 0):
             raise IndexError("Invalid Request! Queue is Empty!")
