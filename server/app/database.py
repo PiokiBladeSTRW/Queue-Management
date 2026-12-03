@@ -120,7 +120,14 @@ def change_status(token_id, new_status):
     conn.commit()
     conn.close()
 
-
+# Clean Database
+def wipe_database():
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM tokens")
+    cursor.execute("DELETE FROM sqlite_sequence WHERE name='tokens'")
+    conn.commit()
+    conn.close()
 
 # Getting all tokens
 def get_all_tokens():
