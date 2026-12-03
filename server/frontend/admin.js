@@ -21,51 +21,66 @@ socket.onmessage = (event) => {
     console.log("Received ", msg);
 
     if (msg.type == "QUEUE_UPDATE") {
-        renderQueue(msg.data);
+        update(msg.data);
     }
 }
 
-function renderQueue(tokens) {
+function update(tokens) {
     tableBody.innerHTML = "" ;
 
-    if ( !tokens || tokens.length == 0) {
+    if( !tokens ) {
+        return;
+    }
+
+    if(tokens.length == 0) {
         tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
         currentToken.innerText = "---";
         customerName.innerText = "Waiting for next";
         return;
     }
-        
-    tokens.forEach(token => {
+
+    if( tokens.length < 1) {
+        tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
+    } else {
+        updateQueue(tokens);
+    }
+
+    if ( tokens.length == 0 ) {
+        currentToken.innerText = "---";
+        customerName.innerText = "Waiting for next";
+    } else {
+        updateServing(tokens);
+    }
+
+    
+    updateStats(tokens);
+
+}
+
+
+function updateQueue(tokens) {
+    for(let i=1; i< tokens.length; i++) {
         const row = document.createElement("tr");
         row.innerHTML = `
-            <td class="token"> ${token.id} </td>
-            <td>${token.disp_id}</td>
-            <td>${token.name}</td>
+            <td class="token"> ${tokens[i].id} </td>
+            <td>${tokens[i].disp_id}</td>
+            <td>${tokens[i].name}</td>
             </td>`;
         tableBody.appendChild(row);
-    });
+    }
+}
 
+function updateServing(tokens) {
     currentToken.innerText = `${tokens[0].id}: ${tokens[0].disp_id}`
-    customerName.innerText = `${tokens[0].user_name}`
+    customerName.innerText = `${tokens[0].name}`
+}
+
+function updateStats(tokens) {
+    document.getElementById("waiting-count").innerText = `${tokens.length -1}`
 }
 
 
 // API HANDLING
-
-
-// Show Data
-async function fetchData() {
-    try {
-        // Queue Lenggth
-        const response = await fetch (`${API_BASE}/get_length`);
-        const data = await response.json();
-
-        document.getElementById("waiting-count").innerText = `${data.length}`
-
-    } catch (error) {
-        console.error("Error Fetching Data: ", error)
-    }
-}
 
 // Generate Token
 document.getElementById("add-token-form").addEventListener("submit", async (e) => {
@@ -87,7 +102,6 @@ document.getElementById("add-token-form").addEventListener("submit", async (e) =
         });
 
         document.getElementById("add-token-form").reset();
-        fetchQueue();
 
     } catch (error) {
         console.error("Error adding token:", error);
@@ -101,12 +115,7 @@ document.getElementById("btn-next").addEventListener("click", async() => {
             method: "POST"
         });
 
-        if(response.ok) {
-            const data = await response.json();
-            currentToken.innerText = `${data.id} : ${data.disp_id}`;
-            customerName.innerText = `${data.user_name}`;
-            fetchQueue();
-        } else {
+        if(! response.ok) {
             alert("Queue is empty!");
         }
 
@@ -114,7 +123,3 @@ document.getElementById("btn-next").addEventListener("click", async() => {
         console.error("Error Calling next:", error);
     }
 })
-
-//fetchQueue();
-fetchFirst();
-fetchData();
