@@ -80,7 +80,7 @@
         /* Main content */
 
         main {
-            max-width: 1200px;
+            max-width: 1450px;
             margin: 30px auto;
             padding: 0 22px;
         }
@@ -97,6 +97,66 @@
             color: #718080;
             margin-top: 7px;
             font-size: 14px;
+        }
+
+        /* Workspace wrapper (left QR space + shifted stats & dashboard) */
+
+        .workspace {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+        }
+
+        .qr-space {
+            width: 270px;
+            flex-shrink: 0;
+        }
+
+        .qr-panel {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            border: 1px solid #e0eaea;
+            box-shadow: 0 2px 8px rgba(38, 59, 59, 0.04);
+            text-align: center;
+        }
+
+        .qr-box {
+            width: 210px;
+            height: 210px;
+            margin: 0 auto 16px;
+            padding: 12px;
+            background: #f8fbfb;
+            border: 2px dashed #cbe0e0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-box img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 4px;
+        }
+
+        .qr-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #087f80;
+            margin-bottom: 6px;
+        }
+
+        .qr-url {
+            font-size: 11px;
+            color: #718080;
+            word-break: break-all;
+        }
+
+        .right-content {
+            flex: 1;
+            min-width: 0;
         }
 
         /* Statistics */
@@ -361,20 +421,6 @@
             60% { transform: scale(1.015); }
             100% { transform: scale(1); background: #e8f5f3; }
         }
-
-        @media(max-width: 750px) {
-            .dashboard {
-                grid-template-columns: 1fr;
-            }
-
-            .stats {
-                grid-template-columns: 1fr;
-            }
-
-            header {
-                padding: 18px;
-            }
-        }
     </style>
 </head>
 
@@ -405,114 +451,131 @@
             <p>Manage your service counter and monitor the current queue.</p>
         </div>
 
+        <div class="workspace">
 
-        <!-- Queue statistics -->
-
-        <section class="stats">
-
-            <div class="stat-card">
-                <p>Currently Waiting</p>
-                <h2 id="waiting-count">0</h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Currently Serving</p>
-                <h2>01</h2>
-            </div>
-
-            <div class="stat-card">
-                <p>Completed Today</p>
-                <h2>28</h2>
-            </div>
-
-        </section>
-
-
-        <section class="dashboard">
-
-
-            <!-- Service counter -->
-
-            <div class="panel">
-
-                <h3>Service Counter</h3>
-
-                <div id="current-box" class="current">
-
-                    <p>CURRENTLY SERVING</p>
-
-                    <h1 id="current-token">--</h1>
-
-                    <span id="customer-name">Waiting for next...</span>
-
+            <aside class="qr-space">
+                <div class="qr-panel">
+                    <div class="qr-box">
+                        <img id="qr-img" alt="Scan to Join QR">
+                    </div>
+                    <p class="qr-title">Scan to Join</p>
+                    <p id="qr-url" class="qr-url"></p>
                 </div>
+            </aside>
+
+            <div class="right-content">
+
+                <!-- Queue statistics -->
+
+                <section class="stats">
+
+                    <div class="stat-card">
+                        <p>Currently Waiting</p>
+                        <h2 id="waiting-count">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Currently Serving</p>
+                        <h2>01</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Completed Today</p>
+                        <h2>28</h2>
+                    </div>
+
+                </section>
 
 
-                <div class="buttons">
-
-                    <button id="btn-next" class="next">
-                        Call Next
-                    </button>
-
-                    <button id="btn-skip" class="skip">
-                        Skip
-                    </button>
-
-                </div>
+                <section class="dashboard">
 
 
-                <!-- Manual token generation -->
+                    <!-- Service counter -->
 
-                <div class="add-token">
+                    <div class="panel">
 
-                    <h3>Generate New Token</h3>
+                        <h3>Service Counter</h3>
 
-                    <form id="add-token-form">
+                        <div id="current-box" class="current">
 
-                        <input id="input-name"
-                               type="text"
-                               placeholder="Customer name">
+                            <p>CURRENTLY SERVING</p>
 
-                        <button id="btn-generate" class="generate" type="submit">
-                            Generate Token
-                        </button>
+                            <h1 id="current-token">--</h1>
 
-                    </form>
+                            <span id="customer-name">Waiting for next...</span>
 
-                </div>
+                        </div>
+
+
+                        <div class="buttons">
+
+                            <button id="btn-next" class="next">
+                                Call Next
+                            </button>
+
+                            <button id="btn-skip" class="skip">
+                                Skip
+                            </button>
+
+                        </div>
+
+
+                        <!-- Manual token generation -->
+
+                        <div class="add-token">
+
+                            <h3>Generate New Token</h3>
+
+                            <form id="add-token-form">
+
+                                <input id="input-name"
+                                       type="text"
+                                       placeholder="Customer name">
+
+                                <button id="btn-generate" class="generate" type="submit">
+                                    Generate Token
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Waiting queue -->
+
+                    <div class="panel">
+
+                        <h3>Waiting Queue</h3>
+
+                        <div class="table-wrapper">
+
+                            <table>
+
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Display ID</th>
+                                        <th>User Name</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="queue-table-body">
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
 
             </div>
 
-
-            <!-- Waiting queue -->
-
-            <div class="panel">
-
-                <h3>Waiting Queue</h3>
-
-                <div class="table-wrapper">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Display ID</th>
-                                <th>User Name</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="queue-table-body">
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </section>
+        </div>
 
     </main>
 

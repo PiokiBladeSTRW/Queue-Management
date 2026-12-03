@@ -1,5 +1,6 @@
-const API_BASE = "http://localhost:8000";
-const WS_URL = "ws://localhost:8000/ws";
+const API_BASE = window.location.origin;
+const WS_PROTOCOL = window.location.protocol == "https:" ? "wss:" : "ws:";
+const WS_URL = `${WS_PROTOCOL}//${window.location.host}/ws`;
 
 const tableBody = document.getElementById("queue-table-body");
 const currentBox = document.getElementById("current-box");
@@ -172,3 +173,7 @@ btnNext.addEventListener("click", async () => {
         btnNext.disabled = false;
     }
 });
+
+const clientJoinUrl = `${window.location.origin}/admin.html`;
+document.getElementById("qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(clientJoinUrl)}`;
+document.getElementById("qr-url").innerText = clientJoinUrl;
