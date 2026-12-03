@@ -30,6 +30,8 @@ function renderQueue(tokens) {
 
     if ( !tokens || tokens.length == 0) {
         tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
+        currentToken.innerText = "---";
+        customerName.innerText = "Waiting for next";
         return;
     }
         
@@ -42,31 +44,14 @@ function renderQueue(tokens) {
             </td>`;
         tableBody.appendChild(row);
     });
+
+    currentToken.innerText = `${tokens[0].id}: ${tokens[0].disp_id}`
+    customerName.innerText = `${tokens[0].user_name}`
 }
 
 
 // API HANDLING
 
-
-// Show Next
-async function fetchFirst() {
-    try {
-        const response = await fetch(`${API_BASE}/get_first`);
-        const data = await response.json();
-
-        if(!response.ok || data.length == 0) {
-            currentToken.innerText = "---";
-            customerName.innerText = "Waiting for next";
-        } else {
-            currentToken.innerText = `${data.id} : ${data.disp_id}`;
-            customerName.innerText = `${data.user_name}`;
-        }
-
-
-    } catch (error) {
-        console.error("Error Fetching Serving Data: ", error);
-    }
-}
 
 // Show Data
 async function fetchData() {

@@ -66,13 +66,6 @@ async def leave_token():
 
     try:
         manager.leave()
-        receiving_token = manager.get_receiving_service_token()
-
-        return {
-            'id': receiving_token.id,
-            'disp_id': receiving_token.display_id,
-            'user_name': receiving_token.user_name
-        }
 
     except IndexError as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -96,20 +89,6 @@ def view_queue():
 def get_length():
     length = manager.get_length()
     return {"length": length}
-
-@apiApp.get("/get_first")
-def get_first_token():
-    try:
-        receiving_tok = manager.get_receiving_service_token()
-
-        return {
-            "id": receiving_tok.id,
-            "disp_id": receiving_tok.display_id,
-            "user_name": receiving_tok.user_name
-        }
-    
-    except IndexError as e:
-        raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 @apiApp.get("/info/{disp_id}")
 def get_info(disp_id: str):
