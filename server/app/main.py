@@ -1,5 +1,7 @@
 from fastapi import FastAPI, HTTPException, status, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from server.app.token_model import Token
@@ -9,12 +11,19 @@ from server.app.token_manager import TokenManager
 apiApp = FastAPI()
 manager = TokenManager()
 
+# apiApp.add_middleware(
+#     CORSMiddleware,
+#     allow_origins= ["http://127.0.0.1:5500", "http://127.0.0.1:5500"],
+#     allow_credentials= True,
+#     allow_methods=["GET", "POST"],
+#     allow_headers=["Content-Type"]
+# )
 apiApp.add_middleware(
     CORSMiddleware,
-    allow_origins= ["http://127.0.0.1:5500", "http://127.0.0.1:5500"],
+    allow_origins = ["*"],
     allow_credentials= True,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"]
+    allow_headers=["*"]
 )
 
 # Request Format Specifiers
@@ -24,22 +33,33 @@ class CreateTokenRequest(BaseModel):
 
 class WebsocketConnection:
     def __init__(self):
-        self.active_connection: WebSocket = None
+        self.active_connections: list[WebSocket] = []
+
+        manager.queue_changed.callback = self.update_queue
 
     async def connect(self, ws: WebSocket):
         await ws.accept()
-        self.active_connection = ws
+        self.active_connections.append(ws)
         print("Websocket Connected")
 
-        manager.queue_changed.callback = self.update_queue
         manager.queue_changed.emit()
 
+    def disconnect(self, ws: WebSocket):
+        if ws in self.active_connections:
+            self.active_connections.remove(ws)
+        print("Websocket Disconnected")
+
     async def update_queue(self):
-        if(self.active_connection):
-            await self.active_connection.send_json({
-                "type": "QUEUE_UPDATE",
-                "data": manager.view()
-            })
+        payload = {
+             "type": "QUEUE_UPDATE",
+            "data": manager.view()
+        }
+
+        for conn in self.active_connections:
+            try:
+                await conn.send_json(payload)
+            except Exception:
+                self.disconnect(conn)
 
 ws_conn = WebsocketConnection()
 
@@ -52,7 +72,7 @@ async def ws_endpoint(websocket: WebSocket):
             await websocket.receive_text()
 
     except:
-        ws_conn.active_connection = None
+        ws_conn.disconnect(websocket)
         print("Websocket Disconnected")
 
 
@@ -98,3 +118,7 @@ def get_info(disp_id: str):
     
     except ValueError as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+apiApp.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
