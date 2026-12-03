@@ -39,7 +39,7 @@ function update(tokens) {
         return;
     }
 
-    if( tokens.length < 1) {
+    if( tokens.length == 1) {
         tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
     } else {
         updateQueue(tokens);
