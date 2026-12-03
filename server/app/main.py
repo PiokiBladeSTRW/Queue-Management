@@ -32,6 +32,7 @@ class WebsocketConnection:
         print("Websocket Connected")
 
         manager.queue_changed.callback = self.update_queue
+        manager.queue_changed.emit()
 
     async def update_queue(self):
         if(self.active_connection):
