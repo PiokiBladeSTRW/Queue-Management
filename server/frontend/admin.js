@@ -2,9 +2,14 @@ const API_BASE = "http://localhost:8000";
 const WS_URL = "ws://localhost:8000/ws";
 
 const tableBody = document.getElementById("queue-table-body");
+const currentBox = document.getElementById("current-box");
 const currentToken = document.getElementById("current-token");
 const customerName = document.getElementById("customer-name");
+const wsBadge = document.getElementById("ws-badge");
+const wsText = document.getElementById("ws-text");
 
+let knownTokenIds = new Set();
+let currentServingId = null;
 
 // SOCKET HANDLING
 
@@ -14,17 +19,21 @@ function connectWebsocket() {
 
     socket.onopen = () => {
         console.log("WebSocket Connected");
-    }
+        wsBadge.classList.add("connected");
+        wsText.innerText = "Live";
+    };
 
     socket.onclose = () => {
         console.log("WebSocket Disconnected, Retrying in 3s");
+        wsBadge.classList.remove("connected");
+        wsText.innerText = "Reconnecting...";
         setTimeout(connectWebsocket, 3000);
-    }
+    };
 
     socket.onerror = () => {
-        socket.close()
-        console.log("Failed to Reconnect")
-    }
+        socket.close();
+        console.log("Failed to Reconnect");
+    };
 
     socket.onmessage = (event) => {
         const msg = JSON.parse(event.data);
@@ -33,108 +42,133 @@ function connectWebsocket() {
         if (msg.type == "QUEUE_UPDATE") {
             update(msg.data);
         }
-    }
-
+    };
 }
 
-connectWebsocket()
+connectWebsocket();
 
 
 function update(tokens) {
-    tableBody.innerHTML = "" ;
+    tableBody.innerHTML = "";
 
-    if( !tokens ) {
+    if (!tokens) {
         return;
     }
 
-    if(tokens.length == 0) {
-        tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
+    if (tokens.length == 0) {
+        tableBody.innerHTML = `<tr class="empty-row"><td colspan="3">Queue is empty</td></tr>`;
         currentToken.innerText = "---";
-        customerName.innerText = "Waiting for next";
+        customerName.innerText = "Waiting for next...";
+        currentServingId = null;
+        knownTokenIds.clear();
+        updateStats(tokens);
         return;
     }
 
-    if( tokens.length == 1) {
-        tableBody.innerHTML = `<tr><td colspan="4" style="text-align: center;"> Queue is empty</td></tr>`;
+    updateServing(tokens);
+
+    if (tokens.length == 1) {
+        tableBody.innerHTML = `<tr class="empty-row"><td colspan="3">Queue is empty</td></tr>`;
+        knownTokenIds = new Set([tokens[0].id]);
     } else {
         updateQueue(tokens);
     }
 
-    if ( tokens.length == 0 ) {
-        currentToken.innerText = "---";
-        customerName.innerText = "Waiting for next";
-    } else {
-        updateServing(tokens);
-    }
-
-    
     updateStats(tokens);
-
 }
 
 
 function updateQueue(tokens) {
-    for(let i=1; i< tokens.length; i++) {
+    const nextKnownIds = new Set([tokens[0].id]);
+
+    for (let i = 1; i < tokens.length; i++) {
+        const t = tokens[i];
+        nextKnownIds.add(t.id);
+
         const row = document.createElement("tr");
+        if (!knownTokenIds.has(t.id)) {
+            row.classList.add("row-enter");
+        }
+
         row.innerHTML = `
-            <td class="token"> ${tokens[i].id} </td>
-            <td>${tokens[i].disp_id}</td>
-            <td>${tokens[i].name}</td>
-            </td>`;
+            <td class="token">${t.id}</td>
+            <td>${t.disp_id}</td>
+            <td>${t.name}</td>
+        `;
         tableBody.appendChild(row);
     }
+
+    knownTokenIds = nextKnownIds;
 }
 
 function updateServing(tokens) {
-    currentToken.innerText = `${tokens[0].id}: ${tokens[0].disp_id}`
-    customerName.innerText = `${tokens[0].name}`
+    const active = tokens[0];
+    currentToken.innerText = `${active.id}: ${active.disp_id}`;
+    customerName.innerText = `${active.name}`;
+
+    if (currentServingId !== active.id) {
+        currentServingId = active.id;
+        currentBox.classList.remove("serving-pop");
+        void currentBox.offsetWidth; // Restarts CSS animation cleanly
+        currentBox.classList.add("serving-pop");
+    }
 }
 
 function updateStats(tokens) {
-    document.getElementById("waiting-count").innerText = `${tokens.length -1}`
+    document.getElementById("waiting-count").innerText = `${Math.max(0, tokens.length - 1)}`;
 }
 
 
 // API HANDLING
 
 // Generate Token
-document.getElementById("add-token-form").addEventListener("submit", async (e) => {
+const addForm = document.getElementById("add-token-form");
+const btnGenerate = document.getElementById("btn-generate");
+
+addForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (btnGenerate.disabled) return;
 
     const name = document.getElementById("input-name").value.trim();
-
     const payload = {};
-    if(name !== "") {
+    if (name !== "") {
         payload.user_name = name;
     }
 
+    btnGenerate.disabled = true;
     try {
-
         await fetch(`${API_BASE}/create-token`, {
             method: "POST",
-            headers: { "Content-Type" : "application/json"},
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
 
-        document.getElementById("add-token-form").reset();
-
+        addForm.reset();
     } catch (error) {
         console.error("Error adding token:", error);
-    }  
-})
+    } finally {
+        btnGenerate.disabled = false;
+    }
+});
 
 // Call Next
-document.getElementById("btn-next").addEventListener("click", async() => {
+const btnNext = document.getElementById("btn-next");
+
+btnNext.addEventListener("click", async () => {
+    if (btnNext.disabled) return;
+    btnNext.disabled = true;
+
     try {
         const response = await fetch(`${API_BASE}/exit-token`, {
             method: "POST"
         });
 
-        if(! response.ok) {
+        if (!response.ok) {
             alert("Queue is empty!");
         }
-
     } catch (error) {
         console.error("Error Calling next:", error);
+    } finally {
+        btnNext.disabled = false;
     }
-})
+});
