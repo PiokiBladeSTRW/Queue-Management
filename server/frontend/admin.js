@@ -1,6 +1,5 @@
 const API_BASE = "http://localhost:8000";
 const WS_URL = "ws://localhost:8000/ws";
-const socket = new WebSocket(WS_URL);
 
 const tableBody = document.getElementById("queue-table-body");
 const currentToken = document.getElementById("current-token");
@@ -8,22 +7,38 @@ const customerName = document.getElementById("customer-name");
 
 
 // SOCKET HANDLING
-socket.onopen = () => {
-    console.log("WebSocket Connected");
-}
 
-socket.onclose = () => {
-    console.log("WebSocket Disconnected");
-}
+let socket = null;
+function connectWebsocket() {
+    socket = new WebSocket(WS_URL);
 
-socket.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    console.log("Received ", msg);
-
-    if (msg.type == "QUEUE_UPDATE") {
-        update(msg.data);
+    socket.onopen = () => {
+        console.log("WebSocket Connected");
     }
+
+    socket.onclose = () => {
+        console.log("WebSocket Disconnected, Retrying in 3s");
+        setTimeout(connectWebsocket, 3000);
+    }
+
+    socket.onerror = () => {
+        socket.close()
+        console.log("Failed to Reconnect")
+    }
+
+    socket.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        console.log("Received ", msg);
+
+        if (msg.type == "QUEUE_UPDATE") {
+            update(msg.data);
+        }
+    }
+
 }
+
+connectWebsocket()
+
 
 function update(tokens) {
     tableBody.innerHTML = "" ;
