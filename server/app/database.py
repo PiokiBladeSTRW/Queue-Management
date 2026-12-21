@@ -4,6 +4,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+
 BASE_DIR = Path(__file__).parent.parent
 DB_DIR = BASE_DIR / "database"
 DB_NAME = DB_DIR / "tokens.db"
@@ -50,7 +51,7 @@ def setup_database(db_name = None):
 
 # adding a new token
 def add_token(user_name: str, status="Waiting"):
-    conn = sqlite3.connect(DB_NAME, isolation_level=None)
+    conn = sqlite3.connect(DB_NAME, timeout = 10.0, isolation_level=None)
     cursor = conn.cursor()
 
     issued_at = int(time.time())
