@@ -6,12 +6,12 @@ from server.app.signal import Signal
 class TokenManager:
 
     # -- SETUP --
-    def __init__(self):
+    def __init__(self, db_name =None):
         self.queue = []
         self.queue_changed = Signal()
         self.status = 0
 
-        db.setup_database()
+        db.setup_database(db_name)
 
     def start_queue(self):
         self.status = 1
@@ -123,3 +123,9 @@ class TokenManager:
             queue_data.append(queue_dict)
             
         return queue_data
+
+
+    # -- DANGER (USE WITH CAUTION) --
+    def clear_history(self):
+        self.queue = []
+        db.wipe_database()

@@ -3,7 +3,7 @@ from server.app.token_model import Token
 from concurrent.futures import ThreadPoolExecutor
 
 def test_join():
-    manager = TokenManager()
+    manager = TokenManager("temp_tokens.db")
 
     token1 = Token("Guest")
     manager.join(token1)
@@ -25,10 +25,12 @@ def test_join():
     assert manager.queue == [token1, token2]
     assert manager.get_length() == 2
 
-def test_id_vs_disp_id():
-    manager = TokenManager()
+    manager.clear_history()
 
-    token1 = Token("Guest")
+# def test_id_vs_disp_id():
+#     manager = TokenManager("temp_tokens.db")
+
+#     token1 = Token("Guest")
 
 # def test_leave():
 #     manager = TokenManager()
