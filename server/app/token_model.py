@@ -23,6 +23,5 @@ class Token:
             return
 
         self.pos -= 1
-
         if(pos == 0):
             self.status = "In Service"
