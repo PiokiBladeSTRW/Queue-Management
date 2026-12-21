@@ -36,10 +36,10 @@ def test_leave():
         manager.join(token)
 
     manager.leave()
-    assert manager.get_length == 4
+    assert manager.get_length() == 4
 
     manager.leave()
-    assert manager.get_length == 3
+    assert manager.get_length() == 3
 
     manager.clear_history()
 
@@ -54,7 +54,7 @@ def test_leave_more_than_tokens():
     manager.leave()
 
     with pytest.raises(IndexError, match="Invalid Request! Queue is Empty!"):
-        manager.leave
+        manager.leave()
 
     manager.clear_history()
 
