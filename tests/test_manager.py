@@ -130,18 +130,20 @@ def test_info_non_existent_token():
 
 
 
-# def test_multi_token_join_together():
-#     manager = TokenManager()
+def test_multi_token_join_together():
+    manager = TokenManager("temp_tokens.db")
 
-#     def join(_):
-#         token = Token(manager.last_id, manager.get_length())
-#         manager.join(token)
+    def join(_):
+        token = Token("Guest")
+        manager.join(token)
 
-#         return token
+        return token
 
-#     with ThreadPoolExecutor(max_workers = 50) as pool:
-#         tokens = list(pool.map(join, range(100)))
+    with ThreadPoolExecutor(max_workers = 50) as pool:
+        tokens = list(pool.map(join, range(100)))
 
-#     ids = [t.id for t in tokens]
-#     assert len(set(ids)) == 100
+    ids = [t.id for t in tokens]
+
+    assert len(set(ids)) == 100
+    assert manager.get_length() == 100
     
