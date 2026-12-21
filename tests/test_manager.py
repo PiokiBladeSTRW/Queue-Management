@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 def test_join():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     token1 = Token("Guest")
     manager.join(token1)
@@ -26,10 +27,9 @@ def test_join():
     assert manager.queue == [token1, token2]
     assert manager.get_length() == 2
 
-    manager.clear_history()
-
 def test_leave():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     for i in range(5):
         token = Token("Guest")
@@ -41,10 +41,9 @@ def test_leave():
     manager.leave()
     assert manager.get_length() == 3
 
-    manager.clear_history()
-
 def test_leave_more_than_tokens():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     for i in range(2):
         token = Token("Guest")
@@ -56,10 +55,9 @@ def test_leave_more_than_tokens():
     with pytest.raises(IndexError, match="Invalid Request! Queue is Empty!"):
         manager.leave()
 
-    manager.clear_history()
-
 def test_cancel():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     token1 = Token("Guest")
     token2 = Token("Guest")
@@ -74,10 +72,10 @@ def test_cancel():
     assert manager.queue == [token1, token3]
     assert token3.pos == 1
 
-    manager.clear_history()
 
 def test_cancel_service_token():
     manager =TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     token1 = Token("Guest")
     token2 = Token("Guest")
@@ -92,10 +90,10 @@ def test_cancel_service_token():
     assert manager.queue == [token2, token3]
     assert token2.status == "In Service"
 
-    manager.clear_history()
 
 def test_cancel_non_existent_token():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     for i in range(2):
         token = Token("Guest")
@@ -104,10 +102,10 @@ def test_cancel_non_existent_token():
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
         manager.cancel(3)
 
-    manager.clear_history()
 
 def test_cancel_completed_token():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     for i in range(3):
         token = Token("Guest")
@@ -118,20 +116,20 @@ def test_cancel_completed_token():
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
         manager.cancel(1)
 
-    manager.clear_history()
 
 def test_info_non_existent_token():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
         manager.get_info('T-0')
 
-    manager.clear_history()
 
 
 
 def test_multi_token_join_together():
     manager = TokenManager("temp_tokens.db")
+    manager.clear_history()
 
     def join(_):
         token = Token("Guest")
@@ -146,4 +144,3 @@ def test_multi_token_join_together():
 
     assert len(set(ids)) == 100
     assert manager.get_length() == 100
-    
