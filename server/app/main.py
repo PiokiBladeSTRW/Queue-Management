@@ -70,15 +70,30 @@ async def ws_endpoint(websocket: WebSocket):
         ws_conn.disconnect(websocket)
 
 
+# -- HELPER FUNCTIONS --
+def handlePausedQueue():
+    if(manager.status == 0):
+        raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str("Queue not Currently Running!")) 
+
+
 # -- POST REQUESTS --
+@apiApp.post("/admin/start")
+async def start_queue():
+    manager.start_queue()
+
+@apiApp.post("/admin/stop")
+async def stop_queue():
+    manager.stop_queue()
+
 @apiApp.post("/create-token")
 async def create_token(request: CreateTokenRequest):
+    handlePausedQueue()
     token = Token(request.user_name)
     manager.join(token)
 
 @apiApp.post("/exit-token")
 async def leave_token():
-
+    handlePausedQueue()
     try:
         manager.leave()
 
@@ -87,6 +102,7 @@ async def leave_token():
     
 @apiApp.post("/cancel-token/{id}")
 async def cancel_token(id: int):
+    handlePausedQueue()
     try:
         manager.cancel(id)
 
