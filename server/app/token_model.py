@@ -18,10 +18,7 @@ class Token:
             self.status = "In Service"
 
 
-    def update_pos(self, pos = -1):
-        if(pos != -1):
-            return
-
+    def update_pos(self):
         self.pos -= 1
-        if(pos == 0):
+        if(self.pos == 0):
             self.status = "In Service"
