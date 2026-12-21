@@ -1,3 +1,4 @@
+# Imports
 from fastapi import FastAPI, HTTPException, status, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
@@ -8,29 +9,10 @@ from server.app.token_model import Token
 from server.app.token_manager import TokenManager
 
 # Setup
-apiApp = FastAPI()
-manager = TokenManager()
-
-# apiApp.add_middleware(
-#     CORSMiddleware,
-#     allow_origins= ["http://127.0.0.1:5500", "http://127.0.0.1:5500"],
-#     allow_credentials= True,
-#     allow_methods=["GET", "POST"],
-#     allow_headers=["Content-Type"]
-# )
-apiApp.add_middleware(
-    CORSMiddleware,
-    allow_origins = ["*"],
-    allow_credentials= True,
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"]
-)
-
-# Request Format Specifiers
 class CreateTokenRequest(BaseModel):
     user_name: str = "Guest"
 
-
+# Websocket Connection Handler
 class WebsocketConnection:
     def __init__(self):
         self.active_connections: list[WebSocket] = []
@@ -49,6 +31,7 @@ class WebsocketConnection:
             self.active_connections.remove(ws)
         print("Websocket Disconnected")
 
+    # Connected to Signal in manager, to send update to clients
     async def update_queue(self):
         payload = {
              "type": "QUEUE_UPDATE",
@@ -61,8 +44,20 @@ class WebsocketConnection:
             except Exception:
                 self.disconnect(conn)
 
+apiApp = FastAPI()
+manager = TokenManager()
 ws_conn = WebsocketConnection()
 
+apiApp.add_middleware(
+    CORSMiddleware,
+    allow_origins = ["*"],
+    allow_credentials= True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"]
+)
+
+
+# Connect to WebSocket
 @apiApp.websocket("/ws")
 async def ws_endpoint(websocket: WebSocket):
     await ws_conn.connect(websocket)
@@ -73,10 +68,9 @@ async def ws_endpoint(websocket: WebSocket):
 
     except:
         ws_conn.disconnect(websocket)
-        print("Websocket Disconnected")
 
 
-
+# POST REQUESTS
 @apiApp.post("/create-token")
 async def create_token(request: CreateTokenRequest):
     token = Token(request.user_name)
@@ -101,7 +95,7 @@ async def cancel_token(id: int):
 
 
 
-
+# GET REQUESTS
 @apiApp.get("/view", response_model=list[dict[str,str|int]])
 def view_queue():
     return manager.view()
@@ -120,6 +114,7 @@ def get_info(disp_id: str):
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+# Mounting of Frontend (Admin & Client)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 CLIENT_DIR = Path(__file__).resolve().parent.parent.parent / "client"
 
