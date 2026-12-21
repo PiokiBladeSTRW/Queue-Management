@@ -5,14 +5,13 @@ from server.app.signal import Signal
 
 class TokenManager:
 
+    # -- SETUP --
     def __init__(self):
         self.queue = []
-
         self.queue_changed = Signal()
 
         db.setup_database()
         self.getQueueFromDB()
-
 
     def getQueueFromDB(self):
         receiving_token = db.get_receiving_token()
@@ -24,16 +23,15 @@ class TokenManager:
             token.join(self.join(token), stored_token[0], stored_token[1])
 
 
+    # -- QUEUE MODIFICATION --
     def join(self, token: Token):
         self.queue.append( token )
-
         token.join(self.get_length() - 1, *db.add_token(token.user_name))
 
         if( self.get_length == 1):
             db.change_status(token.id, "In Service")
 
         self.queue_changed.emit()
-
         return self.get_length() -1
 
     def leave(self):
@@ -49,7 +47,6 @@ class TokenManager:
 
         if(self.get_length() != 0):
             db.change_status(self.get_receiving_service_token().id, "In Service")
-
 
     def cancel(self, id:int):
         cancel_pos = -1
@@ -76,6 +73,7 @@ class TokenManager:
 
             
 
+    # -- QUEUE DATA FETCH --
     def get_receiving_service_token(self):
         if(self.get_length() > 0):
             return self.queue[0]    
