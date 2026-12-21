@@ -1,3 +1,4 @@
+import pytest
 from server.app.token_manager import TokenManager
 from server.app.token_model import Token
 from concurrent.futures import ThreadPoolExecutor
@@ -27,66 +28,107 @@ def test_join():
 
     manager.clear_history()
 
-# def test_id_vs_disp_id():
-#     manager = TokenManager("temp_tokens.db")
+def test_leave():
+    manager = TokenManager("temp_tokens.db")
 
-#     token1 = Token("Guest")
+    for i in range(5):
+        token = Token("Guest")
+        manager.join(token)
 
-# def test_leave():
-#     manager = TokenManager()
+    manager.leave()
+    assert manager.get_length == 4
 
-#     for i in range(5):
-#         token = Token(manager.last_id, manager.get_length())
-#         manager.join(token)
+    manager.leave()
+    assert manager.get_length == 3
 
-#     manager.leave()
-#     assert manager.get_length() == 4
+    manager.clear_history()
 
-#     manager.leave()
-#     assert manager.get_length() == 3
+def test_leave_more_than_tokens():
+    manager = TokenManager("temp_tokens.db")
 
-# def test_cancel():
-#     manager = TokenManager()
+    for i in range(2):
+        token = Token("Guest")
+        manager.join(token)
 
-#     token1 = Token(manager.last_id, manager.get_length())
-#     manager.join(token1)
+    manager.leave()
+    manager.leave()
 
-#     token2 = Token(manager.last_id, manager.get_length())
-#     manager.join(token2)
+    with pytest.raises(IndexError, match="Invalid Request! Queue is Empty!"):
+        manager.leave
 
-#     token3 = Token(manager.last_id, manager.get_length())
-#     manager.join(token3)
+    manager.clear_history()
 
-    
-#     manager.cancel(token2.id)
-#     assert manager.queue == [token1, token3]
-#     assert token3.pos == 1
+def test_cancel():
+    manager = TokenManager("temp_tokens.db")
+
+    token1 = Token("Guest")
+    token2 = Token("Guest")
+    token3 = Token("Guest")
+
+    manager.join(token1)
+    manager.join(token2)
+    manager.join(token3)
+
+    manager.cancel(token2.id)
+
+    assert manager.queue == [token1, token3]
+    assert token3.pos == 1
+
+    manager.clear_history()
+
+def test_cancel_service_token():
+    manager =TokenManager("temp_tokens.db")
+
+    token1 = Token("Guest")
+    token2 = Token("Guest")
+    token3 = Token("Guest")
+
+    manager.join(token1)
+    manager.join(token2)
+    manager.join(token3)
+
+    manager.cancel(1)
+
+    assert manager.queue == [token2, token3]
+    assert token2.status == "In Service"
+
+    manager.clear_history()
+
+def test_cancel_non_existent_token():
+    manager = TokenManager("temp_tokens.db")
+
+    for i in range(2):
+        token = Token("Guest")
+        manager.join(token)
+
+    with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
+        manager.cancel(3)
+
+    manager.clear_history()
+
+def test_cancel_completed_token():
+    manager = TokenManager("temp_tokens.db")
+
+    for i in range(3):
+        token = Token("Guest")
+        manager.join(token)
+
+    manager.leave()
+
+    with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
+        manager.cancel(1)
+
+    manager.clear_history()
+
+def test_info_non_existent_token():
+    manager = TokenManager("temp_tokens.db")
+
+    with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
+        manager.get_info('T-0')
+
+    manager.clear_history()
 
 
-# def test_leave_more_than_tokens():
-#     manager = TokenManager()
-
-#     for i in range(2):
-#         token = Token(manager.last_id, manager.get_length())
-#         manager.join(token)
-
-#     manager.leave()
-#     manager.leave()
-
-#     assert manager.get_length() == 0
-#     assert manager.leave() == - 1
-
-# def test_cancel_non_existent_token():
-#     manager = TokenManager()
-
-#     for i in range(2):
-#         token = Token(manager.last_id, manager.get_length())
-#         manager.join(token)
-
-#     manager.cancel("T-0")
-
-#     assert manager.get_length() == 1
-#     assert manager.cancel("T-0") == -1
 
 # def test_multi_token_join_together():
 #     manager = TokenManager()
