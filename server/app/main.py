@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from server.app.token_model import Token
 from server.app.token_manager import TokenManager
 
-# Setup
+# -- SETUP --
 class CreateTokenRequest(BaseModel):
     user_name: str = "Guest"
 
@@ -57,7 +57,7 @@ apiApp.add_middleware(
 )
 
 
-# Connect to WebSocket
+# -- Websocket Connection --
 @apiApp.websocket("/ws")
 async def ws_endpoint(websocket: WebSocket):
     await ws_conn.connect(websocket)
@@ -70,7 +70,7 @@ async def ws_endpoint(websocket: WebSocket):
         ws_conn.disconnect(websocket)
 
 
-# POST REQUESTS
+# -- POST REQUESTS --
 @apiApp.post("/create-token")
 async def create_token(request: CreateTokenRequest):
     token = Token(request.user_name)
@@ -95,7 +95,7 @@ async def cancel_token(id: int):
 
 
 
-# GET REQUESTS
+# -- GET REQUESTS --
 @apiApp.get("/view", response_model=list[dict[str,str|int]])
 def view_queue():
     return manager.view()
