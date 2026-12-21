@@ -85,6 +85,7 @@ async def start_queue():
 async def stop_queue():
     manager.stop_queue()
 
+
 @apiApp.post("/create-token")
 async def create_token(request: CreateTokenRequest):
     handlePausedQueue()

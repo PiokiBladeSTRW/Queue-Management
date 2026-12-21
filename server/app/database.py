@@ -8,9 +8,12 @@ BASE_DIR = Path(__file__).parent.parent
 DB_DIR = BASE_DIR / "database"
 DB_NAME = DB_DIR / "tokens.db"
 
-
 # setting up  database
-def setup_database():
+def setup_database(db_name = None):
+    global DB_NAME
+    if(db_name):
+        DB_NAME = DB_DIR / db_name
+
     DB_DIR.mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(DB_NAME)
