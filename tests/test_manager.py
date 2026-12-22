@@ -147,7 +147,7 @@ def test_tier_persistence(manager):
     reloaded.start_queue()
 
     assert reloaded.queues[0].queue[0].id == tokens[0].id
-    assert reloaded.queues[2].queue[0].id == tokens[0].id
+    assert reloaded.queues[2].queue[0].id == tokens[2].id
     assert reloaded.get_length(1) == 0
 
 def test_multi_token_join_together(manager):
