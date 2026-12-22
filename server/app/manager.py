@@ -88,12 +88,14 @@ class TokenManager:
                 else:
                     return None
 
-            self.queues[incoming_token.queue_tier].leave()
-            self.service_queue.append(incoming_token)
+            else:
 
-            # Reset to Follow WRR
-            if(self.current_wrr == self.wrr_ratio):
-                self.current_wrr = 0
+                self.queues[incoming_token.queue_tier].leave()
+                self.service_queue.append(incoming_token)
+
+                # Reset to Follow WRR
+                if(self.current_wrr == self.wrr_ratio):
+                    self.current_wrr = 0
 
         
         for indx, token in enumerate(self.service_queue):
