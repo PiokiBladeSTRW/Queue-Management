@@ -1,6 +1,7 @@
 from server.app.token_model import Token
 import server.app.database as db
 
+import time
 from server.app.signal import Signal
 from server.app.queue import Queue
 
@@ -15,6 +16,7 @@ class TokenManager:
 
         self.wrr_ratio = 3
         self.current_wrr = 0
+        self.deadlines = [10, 40]
 
         self.status = 0
         db.setup_database(db_name)
@@ -84,6 +86,52 @@ class TokenManager:
 
         self.queue_changed.emit()
         return pos
+
+    def eff_priority(self, token: Token, now:int):
+        waited_time = now - token.issued_at
+        eff_tier = token.queue_tier
+
+        while(eff_tier > 0 and waited_time > self.deadlines[eff_tier-1]*60):
+
+            waited_time -= self.deadlines[eff_tier-1] * 60
+            eff_tier -= 1
+
+        return eff_tier
+
+    def highest_priority_token(self):
+        head_tokens = [self.queues[i].get_receiving_service_token() for i in range(self.tier_count)]
+        head_tokens= [t for t in head_tokens if t != None]
+
+        if not head_tokens:
+            return None
+
+        now = time.time()
+        eff_tiers = [self.eff_priority(token, now) for token in head_tokens]
+
+        highest_tier = min(eff_tiers)
+        highest_tier_index = eff_tiers.index(highest_tier)
+
+        # Tie
+        if( eff_tiers.count(highest_tier) > 1):
+            highest_token = head_tokens[highest_tier_index]
+            last_index = highest_tier_index
+
+            for i in range(eff_tiers.count(highest_tier) - 1):
+                tie_token_index = eff_tiers.index(highest_tier, last_index+ 1)
+
+                tie_token = head_tokens[tie_token_index]
+
+                if(tie_token.issued_at < highest_token.issued_at):
+                    highest_token = tie_token
+
+                last_index = tie_token_index
+
+            return highest_token
+
+        else:
+            return head_tokens[highest_tier_index]
+
+
 
     # def leave(self, queue_tier:int):
 
