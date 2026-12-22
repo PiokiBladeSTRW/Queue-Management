@@ -186,7 +186,7 @@ def get_receiving_token():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, display_id, user_name, issued_at
+        SELECT id, display_id, user_name, tier, issued_at
         FROM tokens
         WHERE status = 'In Service'
     """)

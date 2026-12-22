@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 def test_join():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     token1 = Token("Guest")
     manager.join(token1, 2)
@@ -30,8 +30,8 @@ def test_join():
 
 def test_leave():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     for i in range(5):
         token = Token("Guest")
@@ -45,8 +45,8 @@ def test_leave():
 
 def test_leave_more_than_tokens():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     for i in range(2):
         token = Token("Guest")
@@ -60,8 +60,8 @@ def test_leave_more_than_tokens():
 
 def test_cancel():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     token1 = Token("Guest")
     token2 = Token("Guest")
@@ -78,8 +78,8 @@ def test_cancel():
 
 def test_cancel_service_token():
     manager =TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     token1 = Token("Guest")
     token2 = Token("Guest")
@@ -96,8 +96,8 @@ def test_cancel_service_token():
 
 def test_cancel_non_existent_token():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     for i in range(2):
         token = Token("Guest")
@@ -108,8 +108,8 @@ def test_cancel_non_existent_token():
 
 def test_cancel_completed_token():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     for i in range(3):
         token = Token("Guest")
@@ -122,8 +122,8 @@ def test_cancel_completed_token():
 
 def test_info_non_existent_token():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
         manager.get_info('T-0', 2)
@@ -132,8 +132,8 @@ def test_info_non_existent_token():
 
 def test_multi_token_join_together():
     manager = TokenManager("temp_tokens.db")
-    manager.start_queue()
     manager.clear_history()
+    manager.start_queue()    
 
     def join(_):
         token = Token("Guest")

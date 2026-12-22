@@ -20,7 +20,6 @@ class TokenManager:
         for i in range(self.tier_count):
             q = Queue()
             self.queues.append(q)
-        print(len(self.queues))
         self.getQueueFromDB()
 
     def stop_queue(self):
