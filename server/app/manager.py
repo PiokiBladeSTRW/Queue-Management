@@ -154,7 +154,7 @@ class TokenManager:
 
                 last_index = tie_token_index
         
-        return head_tokens[highest_tier_index]
+        return highest_token
 
 
 
