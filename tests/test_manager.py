@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 def test_join():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     token1 = Token("Guest")
@@ -29,6 +30,7 @@ def test_join():
 
 def test_leave():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     for i in range(5):
@@ -43,6 +45,7 @@ def test_leave():
 
 def test_leave_more_than_tokens():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     for i in range(2):
@@ -57,6 +60,7 @@ def test_leave_more_than_tokens():
 
 def test_cancel():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     token1 = Token("Guest")
@@ -74,6 +78,7 @@ def test_cancel():
 
 def test_cancel_service_token():
     manager =TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     token1 = Token("Guest")
@@ -91,6 +96,7 @@ def test_cancel_service_token():
 
 def test_cancel_non_existent_token():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     for i in range(2):
@@ -102,6 +108,7 @@ def test_cancel_non_existent_token():
 
 def test_cancel_completed_token():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     for i in range(3):
@@ -115,6 +122,7 @@ def test_cancel_completed_token():
 
 def test_info_non_existent_token():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
@@ -124,6 +132,7 @@ def test_info_non_existent_token():
 
 def test_multi_token_join_together():
     manager = TokenManager("temp_tokens.db")
+    manager.start_queue()
     manager.clear_history()
 
     def join(_):
