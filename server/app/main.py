@@ -11,6 +11,10 @@ from server.app.manager import TokenManager
 # -- SETUP --
 class CreateTokenRequest(BaseModel):
     user_name: str = "Guest"
+    tier: int = 2
+
+class TierRequest(BaseModel):
+    tier: int = 2
 
 # Websocket Connection Handler
 class WebsocketConnection:
@@ -87,25 +91,25 @@ async def stop_queue():
 
 
 @apiApp.post("/create-token")
-async def create_token(request: CreateTokenRequest):
+async def create_token(request: CreateTokenRequest = CreateTokenRequest()):
     handlePausedQueue()
     token = Token(request.user_name)
-    manager.join(token)
+    manager.join(token, request.tier)
 
 @apiApp.post("/exit-token")
-async def leave_token():
+async def leave_token(request: TierRequest = TierRequest()):
     handlePausedQueue()
     try:
-        manager.leave()
+        manager.leave(request.tier)
 
     except IndexError as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
     
 @apiApp.post("/cancel-token/{id}")
-async def cancel_token(id: int):
+async def cancel_token(id: int, request: TierRequest = TierRequest()):
     handlePausedQueue()
     try:
-        manager.cancel(id)
+        manager.cancel(id, request.tier)
 
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -114,18 +118,18 @@ async def cancel_token(id: int):
 
 # -- GET REQUESTS --
 @apiApp.get("/view", response_model=list[dict[str,str|int]])
-def view_queue():
-    return manager.view()
+def view_queue(tier: int | None = None):
+    return manager.view(tier)
 
 @apiApp.get("/get_length")
-def get_length():
-    length = manager.get_length()
+def get_length(tier: int | None = None):
+    length = manager.get_length(tier)
     return {"length": length}
 
 @apiApp.get("/info/{disp_id}")
-def get_info(disp_id: str):
+def get_info(disp_id: str, tier: int | None = None):
     try:
-        return manager.get_info(disp_id)
+        return manager.get_info(disp_id, tier)
     
     except ValueError as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
