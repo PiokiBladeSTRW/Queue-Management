@@ -18,7 +18,8 @@ class TokenManager:
     def start_queue(self):
         self.status = 1
         for i in range(self.tier_count):
-            self.queues.append([])
+            q = Queue()
+            self.queues.append(q)
 
         self.getQueueFromDB()
 
