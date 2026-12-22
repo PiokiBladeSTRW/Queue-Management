@@ -48,26 +48,36 @@ class TokenManager:
 
     # -- SERVICE QUEUE --
     def leave(self):
-        leaving_token = self.service_queue[0]
+        if not self.service_queue:
+            raise ValueError("Invalid Request! Queue is Empty!")
+        
+        leaving_token = self.service_queue.pop(0)
         db.change_status(leaving_token.id, "Served")
 
-        # Pull From Q0
-        if(self.get_length(0) > 0 and self.current_wrr < self.wrr_ratio):
-            head_token = self.queues[0].queue.pop(0)
-            self.service_queue[0] = head_token
+        self.promote_to_service()
+        self.queue_changed.emit()
+
+    def promote_to_service(self):
+        if(len(self.service_queue) >0 and self.current_wrr < self.wrr_ratio):
+            head_token = self.queues[0].leave()
+            self.service_queue.insert(0, head_token)
             self.current_wrr += 1
 
-        # Pull From Q1..QN
         else:
-            self.service_queue.pop(0)
+            incoming_token:Token = self.highest_priority_token()
 
-            incoming_token = self.highest_priority_token()
             if(incoming_token == None):
-                return None
-            
+                if(len(self.service_queue)>0):
+                    head_token = self.queues[0].leave()
+                    self.service_queue.insert(0, head_token)
+                    self.current_wrr = 1
+                else:
+                    return None
+
+            self.queues[incoming_token.queue_tier].leave()
             self.service_queue.append(incoming_token)
 
-            # Reset to follow WRR
+            # Reset to Follow WRR
             if(self.current_wrr == self.wrr_ratio):
                 self.current_wrr = 0
 
@@ -75,8 +85,6 @@ class TokenManager:
         # Reset WRR for half cases
         if(self.get_length(0) == 0 and self.current_wrr > 0):
             self.current_wrr = 0
-
-        self.queue_changed.emit()
 
 
     # -- QUEUES MODIFICATION --
