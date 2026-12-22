@@ -66,6 +66,9 @@ class TokenManager:
         db.change_service_pos(token.id, pos)
 
     def promote_to_service(self):
+        if(len(self.service_queue) == 3):
+            return None
+
         if(len(self.service_queue) >0 and self.current_wrr < self.wrr_ratio):
             head_token:Token = self.queues[0].leave()
             self.service_queue.insert(0, head_token)
