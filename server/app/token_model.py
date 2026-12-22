@@ -3,6 +3,7 @@ class Token:
     def __init__(self, user_name: str):
         self.id: int = None
         self.display_id: str = None
+        self.issued_at: int = None
         
         self.queue_no: int = None
         self.pos: int = None
@@ -11,9 +12,10 @@ class Token:
         self.status = "Waiting"
 
         
-    def join(self, queue_no:int, position: int, main_id: int, display_id: int):
+    def join(self, queue_no:int, position: int, main_id: int, display_id: int, issued_at:int):
         self.queue_no = queue_no
         self.pos = position
+        self.issued_at = issued_at
         self.id = main_id
         self.display_id = 'T-' + str(display_id)
 
