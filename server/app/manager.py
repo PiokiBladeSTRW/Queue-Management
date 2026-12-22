@@ -56,26 +56,9 @@ class TokenManager:
 
         self.queue_changed.emit()
 
-    def cancel(self, id:int):
-        cancel_pos = -1
-
-        for elem in range(self.get_length()):
-            if(self.queue[elem].id == id):
-                self.queue.pop(elem)
-
-                cancel_pos = elem
-                break
-
-        if(cancel_pos == -1):
-            raise ValueError("Invalid Request! No user of such ID")
-
-
-        for elem in range(cancel_pos, self.get_length()):
-            self.queue[elem].update_pos()            
-
+    def cancel(self, id:int, queue_tier:int):
+        self.queues[queue_tier].cancel(id)       
         db.change_status(id, "Cancelled")
-        if(cancel_pos == 0):
-            db.change_status(self.get_receiving_service_token().id, "In Service")
 
         self.queue_changed.emit()        
 
