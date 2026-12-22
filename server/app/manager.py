@@ -10,6 +10,7 @@ class TokenManager:
     def __init__(self, db_name =None, tier_count=3):
         self.tier_count = tier_count
         self.queues: list[Queue] = []
+        self.service_queue = []
         self.queue_changed = Signal()
 
         self.status = 0
@@ -40,8 +41,17 @@ class TokenManager:
             self.queues[i].clearQueue()
         self.queues = []
 
+    # -- SERVICE QUEUE --
+    def leave(self):
+        leaving_token = self.service_queue.pop( 0 )
+        db.change_status(leaving_token.id, "Served")
+        self.queue_changed.emit()
 
-    # -- QUEUE MODIFICATION --
+        # Update Queue From the N queues
+
+
+
+    # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
         pos = self.queues[queue_tier].join( token )
         token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
