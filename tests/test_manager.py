@@ -120,8 +120,10 @@ def test_multi_token_join_together(manager):
     with ThreadPoolExecutor(max_workers = 50) as pool:
         tokens = list(pool.map(join, range(100)))
 
-    ids = [t.id for t in tokens]
+    disp_ids = [t.display_id for t in tokens]
+    positions = [t.pos for t in manager.queues[2].queue]
 
-    assert len(set(ids)) == 100
+    assert len(set(disp_ids)) == 100
+    assert positions == list(range(100))
     assert manager.queues[2].get_length() == 100
     
