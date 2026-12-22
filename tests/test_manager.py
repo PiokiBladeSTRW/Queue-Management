@@ -1,5 +1,5 @@
 import pytest
-from server.app.token_manager import TokenManager
+from server.app.manager import TokenManager
 from server.app.token_model import Token
 from concurrent.futures import ThreadPoolExecutor
 
@@ -8,10 +8,10 @@ def test_join():
     manager.clear_history()
 
     token1 = Token("Guest")
-    manager.join(token1)
+    manager.join(token1, 2)
 
     token2 = Token("User")
-    manager.join(token2)
+    manager.join(token2, 2)
 
     assert token1.user_name == "Guest"
     assert token2.user_name == "User"
@@ -24,8 +24,8 @@ def test_join():
     assert token1.status == "In Service"
     assert token2.status == "Waiting"
 
-    assert manager.queue == [token1, token2]
-    assert manager.get_length() == 2
+    assert manager.queues[2].queue == [token1, token2]
+    assert manager.get_length(2) == 2
 
 def test_leave():
     manager = TokenManager("temp_tokens.db")
@@ -33,13 +33,13 @@ def test_leave():
 
     for i in range(5):
         token = Token("Guest")
-        manager.join(token)
+        manager.join(token, 2)
 
-    manager.leave()
-    assert manager.get_length() == 4
+    manager.leave(2)
+    assert manager.get_length(2) == 4
 
-    manager.leave()
-    assert manager.get_length() == 3
+    manager.leave(2)
+    assert manager.get_length(2) == 3
 
 def test_leave_more_than_tokens():
     manager = TokenManager("temp_tokens.db")
@@ -47,13 +47,13 @@ def test_leave_more_than_tokens():
 
     for i in range(2):
         token = Token("Guest")
-        manager.join(token)
+        manager.join(token, 2)
 
-    manager.leave()
-    manager.leave()
+    manager.leave(2)
+    manager.leave(2)
 
     with pytest.raises(IndexError, match="Invalid Request! Queue is Empty!"):
-        manager.leave()
+        manager.leave(2)
 
 def test_cancel():
     manager = TokenManager("temp_tokens.db")
@@ -63,13 +63,13 @@ def test_cancel():
     token2 = Token("Guest")
     token3 = Token("Guest")
 
-    manager.join(token1)
-    manager.join(token2)
-    manager.join(token3)
+    manager.join(token1, 2)
+    manager.join(token2, 2)
+    manager.join(token3, 2)
 
-    manager.cancel(token2.id)
+    manager.cancel(token2.id, 2)
 
-    assert manager.queue == [token1, token3]
+    assert manager.queues[2].queue == [token1, token3]
     assert token3.pos == 1
 
 def test_cancel_service_token():
@@ -80,13 +80,13 @@ def test_cancel_service_token():
     token2 = Token("Guest")
     token3 = Token("Guest")
 
-    manager.join(token1)
-    manager.join(token2)
-    manager.join(token3)
+    manager.join(token1, 2)
+    manager.join(token2, 2)
+    manager.join(token3, 2)
 
-    manager.cancel(1)
+    manager.cancel(1, 2)
 
-    assert manager.queue == [token2, token3]
+    assert manager.queues[2].queue == [token2, token3]
     assert token2.status == "In Service"
 
 def test_cancel_non_existent_token():
@@ -95,10 +95,10 @@ def test_cancel_non_existent_token():
 
     for i in range(2):
         token = Token("Guest")
-        manager.join(token)
+        manager.join(token, 2)
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
-        manager.cancel(3)
+        manager.cancel(3, 2)
 
 def test_cancel_completed_token():
     manager = TokenManager("temp_tokens.db")
@@ -106,19 +106,19 @@ def test_cancel_completed_token():
 
     for i in range(3):
         token = Token("Guest")
-        manager.join(token)
+        manager.join(token, 2)
 
-    manager.leave()
+    manager.leave(2)
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
-        manager.cancel(1)
+        manager.cancel(1, 2)
 
 def test_info_non_existent_token():
     manager = TokenManager("temp_tokens.db")
     manager.clear_history()
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
-        manager.get_info('T-0')
+        manager.get_info('T-0', 2)
 
 
 
@@ -128,7 +128,7 @@ def test_multi_token_join_together():
 
     def join(_):
         token = Token("Guest")
-        manager.join(token)
+        manager.join(token, 2)
 
         return token
 
@@ -138,5 +138,5 @@ def test_multi_token_join_together():
     ids = [t.id for t in tokens]
 
     assert len(set(ids)) == 100
-    assert manager.get_length() == 100
+    assert manager.queues[2].get_length() == 100
     
