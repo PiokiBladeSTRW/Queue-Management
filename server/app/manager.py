@@ -7,7 +7,7 @@ from server.app.queue import Queue
 class TokenManager:
 
     # -- SETUP --
-    def __init__(self, tier_count=3, db_name =None):
+    def __init__(self, db_name =None, tier_count=3):
         self.tier_count = tier_count
         self.queues: list[Queue] = []
         self.queue_changed = Signal()
