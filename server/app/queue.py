@@ -1,48 +1,28 @@
 from server.app.token_model import Token
-import server.app.database as db
-
 from server.app.signal import Signal
 
-class TokenManager:
+class Queue:
 
     # -- SETUP --
-    def __init__(self, db_name =None):
+    def __init__(self):
         self.queue = []
-        self.queue_changed = Signal()
-        self.status = 0
 
-        db.setup_database(db_name)
+    # def getQueueFromDB(self):
+    #     receiving_token = db.get_receiving_token()
+    #     tokens_in_queue = db.get_waiting_tokens()
 
-    def start_queue(self):
-        self.status = 1
-        self.getQueueFromDB()
-
-    def stop_queue(self):
-        self.status = 0
-        self.clearQueue()
-
-    def getQueueFromDB(self):
-        receiving_token = db.get_receiving_token()
-        tokens_in_queue = db.get_waiting_tokens()
-
-        # stored_token -> (id, disp_id, user_name)
-        for stored_token in (receiving_token + tokens_in_queue):
-            token = Token(stored_token[2])
-            token.join(self.join(token), stored_token[0], stored_token[1])
+    #     # stored_token -> (id, disp_id, user_name)
+    #     for stored_token in (receiving_token + tokens_in_queue):
+    #         token = Token(stored_token[2])
+    #         token.join(self.join(token), stored_token[0], stored_token[1])
 
     def clearQueue(self):
-        self.queue= []
+        self.queue = []
 
 
     # -- QUEUE MODIFICATION --
     def join(self, token: Token):
         self.queue.append( token )
-        token.join(self.get_length() - 1, *db.add_token(token.user_name))
-
-        if( self.get_length == 1):
-            db.change_status(token.id, "In Service")
-
-        self.queue_changed.emit()
         return self.get_length() -1
 
     def leave(self):
@@ -50,14 +30,14 @@ class TokenManager:
             raise IndexError("Invalid Request! Queue is Empty!")
         
         leaving_token = self.queue.pop( 0 )
-        db.change_status(leaving_token.id, "Served")
 
         for token in self.queue:
             token.update_pos()
-        self.queue_changed.emit()
 
-        if(self.get_length() != 0):
-            db.change_status(self.get_receiving_service_token().id, "In Service")
+        return leaving_token
+
+        # if(self.get_length() != 0):
+        #     db.change_status(self.get_receiving_service_token().id, "In Service")
 
     def cancel(self, id:int):
         cancel_pos = -1
@@ -76,12 +56,9 @@ class TokenManager:
         for elem in range(cancel_pos, self.get_length()):
             self.queue[elem].update_pos()            
 
-        db.change_status(id, "Cancelled")
-        if(cancel_pos == 0):
-            db.change_status(self.get_receiving_service_token().id, "In Service")
-
-        self.queue_changed.emit()        
-
+        
+        # if(cancel_pos == 0):
+        #     db.change_status(self.get_receiving_service_token().id, "In Service")   
             
 
     # -- QUEUE DATA FETCH --
@@ -123,9 +100,3 @@ class TokenManager:
             queue_data.append(queue_dict)
             
         return queue_data
-
-
-    # -- DANGER (USE WITH CAUTION) --
-    def clear_history(self):
-        self.queue = []
-        db.wipe_database()
