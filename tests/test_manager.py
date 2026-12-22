@@ -40,7 +40,7 @@ def test_leave(manager):
     manager.leave(2)
     assert manager.get_length(2) == 3
 
-    assert manager.queues[2].queues == [tokens[2], tokens[3], tokens[4]]
+    assert manager.queues[2].queue == [tokens[2], tokens[3], tokens[4]]
     assert tokens[2].pos == 0
     assert tokens[2].status == "In Service"
 
@@ -103,24 +103,7 @@ def test_info_non_existent_token(manager):
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
         manager.get_info('T-0', 2)
 
-
-
-def test_multi_token_join_together(manager):
-    def join(_):
-        token = Token("Guest")
-        manager.join(token, 2)
-
-        return token
-
-    with ThreadPoolExecutor(max_workers = 50) as pool:
-        tokens = list(pool.map(join, range(100)))
-
-    disp_ids = [t.display_id for t in tokens]
-    positions = [t.pos for t in manager.queues[2].queue]
-
-    assert len(set(disp_ids)) == 100
-    assert positions == list(range(100))
-    assert manager.queues[2].get_length() == 100    
+  
 
 def test_tier_isolation(manager):
     tokens: list[Token] =[]
@@ -131,7 +114,7 @@ def test_tier_isolation(manager):
         manager.join(token, i)
 
     assert [tokens[0].display_id, tokens[1].display_id, tokens[2].display_id] == ["T-1", "T-2", "T-3"]
-    assert [tokens[0].pos, tokens[1].pos, tokens[3].pos] == [0,0,0]
+    assert [tokens[0].pos, tokens[1].pos, tokens[2].pos] == [0,0,0]
 
     manager.leave(1)
 
@@ -149,7 +132,7 @@ def test_diff_tier_cancel(manager):
         manager.cancel(token.id, 2)
 
     with pytest.raises(ValueError, match="Invalid Request! No user of such ID"):
-        manager.get_info(token.disp_id, 2)
+        manager.get_info(token.display_id, 2)
 
 def test_tier_persistence(manager):
     tokens: list[Token] = []
@@ -158,7 +141,7 @@ def test_tier_persistence(manager):
         tokens.append(token)
         manager.join(token, i)
 
-    manager.cancel(tokens[0].id, 1)
+    manager.cancel(tokens[1].id, 1)
 
     reloaded = TokenManager("temp_tokens.db")
     reloaded.start_queue()
@@ -166,3 +149,20 @@ def test_tier_persistence(manager):
     assert reloaded.queues[0].queue[0].id == tokens[0].id
     assert reloaded.queues[2].queue[0].id == tokens[0].id
     assert reloaded.get_length(1) == 0
+
+def test_multi_token_join_together(manager):
+    def join(_):
+        token = Token("Guest")
+        manager.join(token, 2)
+
+        return token
+
+    with ThreadPoolExecutor(max_workers = 50) as pool:
+        tokens = list(pool.map(join, range(100)))
+
+    disp_ids = [t.display_id for t in tokens]
+    positions = [t.pos for t in manager.queues[2].queue]
+
+    assert len(set(disp_ids)) == 100
+    assert positions == list(range(100))
+    assert manager.queues[2].get_length() == 100  
