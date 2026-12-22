@@ -69,7 +69,7 @@ class TokenManager:
         if(len(self.service_queue) == 3):
             return None
 
-        if(len(self.service_queue) >0 and self.current_wrr < self.wrr_ratio):
+        if(self.get_length(0) >0 and self.current_wrr < self.wrr_ratio):
             head_token:Token = self.queues[0].leave()
             self.service_queue.insert(0, head_token)
             self.current_wrr += 1
@@ -80,12 +80,12 @@ class TokenManager:
             incoming_token:Token = self.highest_priority_token()
 
             if(incoming_token == None):
-                if(len(self.service_queue)>0):
-                    head_token = self.queues[0].leave()
-                    self.service_queue.insert(0, head_token)
+                if(self.get_length(0)>0):
+                    head__token = self.queues[0].leave()
+                    self.service_queue.insert(0, head__token)
                     self.current_wrr = 1
 
-                    self.in_service_status(head_token)
+                    self.in_service_status(head__token)
                 else:
                     return None
 
