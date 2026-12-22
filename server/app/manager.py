@@ -110,7 +110,7 @@ class TokenManager:
         return eff_tier
 
     def highest_priority_token(self):
-        head_tokens = [self.queues[i].get_receiving_service_token() for i in range(self.tier_count)]
+        head_tokens = [self.queues[i].get_receiving_service_token() for i in range(1, self.tier_count)]
         head_tokens= [t for t in head_tokens if t != None]
 
         if not head_tokens:
@@ -121,26 +121,22 @@ class TokenManager:
 
         highest_tier = min(eff_tiers)
         highest_tier_index = eff_tiers.index(highest_tier)
+        highest_token = head_tokens[highest_tier_index]
 
         # Tie
         if( eff_tiers.count(highest_tier) > 1):
-            highest_token = head_tokens[highest_tier_index]
             last_index = highest_tier_index
 
             for i in range(eff_tiers.count(highest_tier) - 1):
                 tie_token_index = eff_tiers.index(highest_tier, last_index+ 1)
-
                 tie_token = head_tokens[tie_token_index]
 
                 if(tie_token.issued_at < highest_token.issued_at):
                     highest_token = tie_token
 
                 last_index = tie_token_index
-
-            return highest_token
-
-        else:
-            return head_tokens[highest_tier_index]
+        
+        return head_tokens[highest_tier_index]
 
 
 
