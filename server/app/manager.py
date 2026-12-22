@@ -47,6 +47,7 @@ class TokenManager:
         for i in range(self.tier_count):
             self.queues[i].clearQueue()
         self.queues = []
+        self.service_queue = []
 
     # -- SERVICE QUEUE --
     def leave(self):
