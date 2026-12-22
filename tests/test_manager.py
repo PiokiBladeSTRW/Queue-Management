@@ -32,7 +32,7 @@ def test_join(manager):
     assert manager.get_length(2) == 2
 
 def test_leave(manager):
-    tokens: list[Token]
+    tokens: list[Token] =[]
 
     for i in range(5):
         token = Token("Guest")
@@ -61,7 +61,7 @@ def test_leave_more_than_tokens(manager):
         manager.leave(2)
 
 def test_cancel(manager):
-    tokens: list[Token]
+    tokens: list[Token] =[]
 
     for i in range(3):
         token = Token("Guest")
@@ -74,7 +74,7 @@ def test_cancel(manager):
     assert tokens[2].pos == 1
 
 def test_cancel_service_token(manager): 
-    tokens: list[Token]
+    tokens: list[Token] =[]
 
     for i in range(3):
         token = Token("Guest")
@@ -125,5 +125,4 @@ def test_multi_token_join_together(manager):
 
     assert len(set(disp_ids)) == 100
     assert positions == list(range(100))
-    assert manager.queues[2].get_length() == 100
-    
+    assert manager.queues[2].get_length() == 100    
