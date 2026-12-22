@@ -26,6 +26,7 @@ def setup_database(db_name = None):
             display_id INTEGER NOT NULL,
             user_name TEXT NOT NULL,
             tier INTEGER NOT NULL,
+            queue_order INTEGER NOT NULL,
             status TEXT NOT NULL,
             issued_at INT NOT NULL,
             called_at INT,
@@ -76,15 +77,26 @@ def add_token(user_name: str, queue_tier:int, status="Waiting"):
         display_id = result + 1
 
     cursor.execute("""
+        SELECT MAX(queue_order)
+        FROM tokens
+        WHERE tier = ?
+    """, (queue_tier,))
+
+    result = cursor.fetchone()[0]
+    queue_order = result+1
+    
+
+    cursor.execute("""
         INSERT INTO tokens (
             display_id,
             user_name,
             tier,
+            queue_order,
             status,
             issued_at
         )
-        VALUES (?, ?, ?, ?, ?)
-    """, (display_id, user_name, queue_tier, status, issued_at))
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (display_id, user_name, queue_tier, queue_order, status, issued_at))
 
     token_id = cursor.lastrowid
     cursor.execute("COMMIT")
@@ -146,13 +158,14 @@ def get_all_tokens():
             display_id,
             user_name,
             tier,
+            queue_order,
             status,
             issued_at,
             called_at,
             served_at,
             cancelled_at
         FROM tokens
-        ORDER BY id ASC
+        ORDER BY queue_order ASC
     """)
 
     rows = cursor.fetchall()
@@ -171,7 +184,7 @@ def get_waiting_tokens():
         SELECT id, display_id, user_name, tier, issued_at
         FROM tokens
         WHERE status = 'Waiting'
-        ORDER BY id ASC
+        ORDER BY queue_order ASC
     """)
 
     rows = cursor.fetchall()
@@ -189,6 +202,7 @@ def get_receiving_token():
         SELECT id, display_id, user_name, tier, issued_at
         FROM tokens
         WHERE status = 'In Service'
+        ORDER BY queue_order ASC
     """)
 
     rows = cursor.fetchall()
@@ -205,7 +219,7 @@ def display_tokens():
         "ID",
         "Token",
         "User Name",
-        "Queue No",
+        "Queue Tier",
         "Status",
         "Issued At",
         "Called At",
