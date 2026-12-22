@@ -17,17 +17,12 @@ def test_join(manager):
     token2 = Token("User")
     manager.join(token2, 2)
 
-    assert token1.user_name == "Guest"
-    assert token2.user_name == "User"
-    assert token1.id == 1
-    assert token2.id == 2
-    assert token1.display_id == 'T-1'
-    assert token2.display_id == 'T-2'
-    assert token1.pos == 0
-    assert token2.pos == 1
-    assert token1.status == "In Service"
-    assert token2.status == "Waiting"
-
+    assert [token1.user_name, token2.user_name] == ["Guest", "User"]
+    assert [token1.id, token2.id] == [1,2]
+    assert [token1.display_id, token2.display_id] == ["T-1", "T-2"]
+    assert [token1.pos, token2.pos] == [0,1]
+    assert [token1.status, token2.status] == ["In Service", "Waiting"]
+    
     assert manager.queues[2].queue == [token1, token2]
     assert manager.get_length(2) == 2
 
