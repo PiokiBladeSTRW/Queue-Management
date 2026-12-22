@@ -74,8 +74,6 @@ class TokenManager:
             self.service_queue.insert(0, head_token)
             self.current_wrr += 1
 
-            self.in_service_status(head_token)
-
         else:
             incoming_token:Token = self.highest_priority_token()
 
@@ -84,21 +82,21 @@ class TokenManager:
                     head__token = self.queues[0].leave()
                     self.service_queue.insert(0, head__token)
                     self.current_wrr = 1
-
-                    self.in_service_status(head__token)
                 else:
                     return None
 
             self.queues[incoming_token.queue_tier].leave()
             self.service_queue.append(incoming_token)
 
-            for indx, token in enumerate(self.service_queue):
-                self.service_pos_update(token, indx)
-
             # Reset to Follow WRR
             if(self.current_wrr == self.wrr_ratio):
                 self.current_wrr = 0
 
+        
+        for indx, token in enumerate(self.service_queue):
+            self.service_pos_update(token, indx)
+            if(token.status != "In Service"):
+                self.in_service_status(token)
 
         # Reset WRR for half cases
         if(self.get_length(0) == 0 and self.current_wrr > 0):
