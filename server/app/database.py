@@ -83,7 +83,7 @@ def add_token(user_name: str, queue_tier:int, status="Waiting"):
             status,
             issued_at
         )
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?)
     """, (display_id, user_name, queue_tier, status, issued_at))
 
     token_id = cursor.lastrowid
