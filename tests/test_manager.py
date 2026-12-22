@@ -53,7 +53,7 @@ def test_leave_more_than_tokens(manager):
 
     manager.leave()
     manager.leave()
-
+    
     with pytest.raises(IndexError, match="Invalid Request! Queue is Empty!"):
         manager.leave()
 

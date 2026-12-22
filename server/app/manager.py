@@ -49,7 +49,7 @@ class TokenManager:
     # -- SERVICE QUEUE --
     def leave(self):
         if not self.service_queue:
-            raise ValueError("Invalid Request! Queue is Empty!")
+            raise IndexError("Invalid Request! Queue is Empty!")
         
         leaving_token = self.service_queue.pop(0)
         db.change_status(leaving_token.id, "Served")
