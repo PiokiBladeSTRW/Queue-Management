@@ -19,11 +19,6 @@ class Token:
         self.id = main_id
         self.display_id = 'T-' + str(display_id)
 
-        if(self.pos == 0):
-            self.status = "In Service"
-
 
     def update_pos(self):
         self.pos -= 1
-        if(self.pos == 0):
-            self.status = "In Service"
