@@ -107,6 +107,7 @@ class TokenManager:
         pos = self.queues[queue_tier].join( token )
         token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
 
+        self.promote_to_service()
         self.queue_changed.emit()
         return pos
 
