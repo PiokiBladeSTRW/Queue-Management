@@ -166,3 +166,25 @@ def test_multi_token_join_together(manager):
     assert len(set(disp_ids)) == 100
     assert positions == list(range(100))
     assert manager.queues[2].get_length() == 100  
+
+def test_multi_tier_concurrent_join(manager):
+    def join(i):
+        tier = i % 3
+        token = Token("Guest")
+        manager.join(token, tier)
+        return tier, token
+
+    with ThreadPoolExecutor(max_workers=50) as pool:
+        results = list(pool.map(join, range(99))) 
+
+    disp_ids = [t.display_id for _, t in results]
+
+    assert len(set(disp_ids)) == 99
+
+    for tier in (0, 1, 2):
+        expected_ids = {t.id for tr, t in results if tr == tier}
+        actual_queue = manager.queues[tier].queue
+
+        assert manager.get_length(tier) == 33
+        assert {t.id for t in actual_queue} == expected_ids
+        assert [t.pos for t in actual_queue] == list(range(33))
