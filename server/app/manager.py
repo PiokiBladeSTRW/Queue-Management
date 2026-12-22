@@ -20,7 +20,7 @@ class TokenManager:
         for i in range(self.tier_count):
             q = Queue()
             self.queues.append(q)
-
+        print(len(self.queues))
         self.getQueueFromDB()
 
     def stop_queue(self):
@@ -39,6 +39,7 @@ class TokenManager:
     def clearQueue(self):
         for i in range(self.tier_count):
             self.queues[i].clearQueue()
+        self.queues = []
 
 
     # -- QUEUE MODIFICATION --
@@ -86,5 +87,5 @@ class TokenManager:
 
     # -- DANGER (USE WITH CAUTION) --
     def clear_history(self):
-        self.clearQueue()
+        #self.clearQueue()
         db.wipe_database()
