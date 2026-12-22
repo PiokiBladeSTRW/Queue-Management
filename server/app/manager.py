@@ -1,7 +1,7 @@
 from server.app.token_model import Token
 import server.app.database as db
 
-import time
+import time, threading
 from server.app.signal import Signal
 from server.app.queue import Queue
 
@@ -17,6 +17,8 @@ class TokenManager:
         self.wrr_ratio = 3
         self.current_wrr = 0
         self.deadlines = [10, 40]
+
+        self.lock = threading.Lock()
 
         self.status = 0
         db.setup_database(db_name)
@@ -48,14 +50,15 @@ class TokenManager:
 
     # -- SERVICE QUEUE --
     def leave(self):
-        if not self.service_queue:
-            raise IndexError("Invalid Request! Queue is Empty!")
-        
-        leaving_token = self.service_queue.pop(0)
-        db.change_status(leaving_token.id, "Served")
+        with self.lock:
+            if not self.service_queue:
+                raise IndexError("Invalid Request! Queue is Empty!")
+            
+            leaving_token = self.service_queue.pop(0)
+            db.change_status(leaving_token.id, "Served")
 
-        self.promote_to_service()
-        self.queue_changed.emit()
+            self.promote_to_service()
+            self.queue_changed.emit()
 
     def in_service_status(self, token: Token):
         token.status = "In Service"
@@ -105,12 +108,13 @@ class TokenManager:
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
-        pos = self.queues[queue_tier].join( token )
-        token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
+        with self.lock:
+            pos = self.queues[queue_tier].join( token )
+            token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
 
-        self.promote_to_service()
-        self.queue_changed.emit()
-        return pos
+            self.promote_to_service()
+            self.queue_changed.emit()
+            return pos
 
     def eff_priority(self, token: Token, now:int):
         waited_time = now - token.issued_at
