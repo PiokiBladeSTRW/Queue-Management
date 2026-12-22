@@ -62,6 +62,9 @@ class TokenManager:
             self.service_queue.pop(0)
 
             incoming_token = self.highest_priority_token()
+            if(incoming_token == None):
+                return None
+            
             self.service_queue.append(incoming_token)
 
             # Reset to follow WRR
