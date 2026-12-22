@@ -84,7 +84,9 @@ def add_token(user_name: str, queue_tier:int, status="Waiting"):
     """, (queue_tier,))
 
     result = cursor.fetchone()[0]
-    queue_order = result+1
+    queue_order :int = 0  
+    if(result):
+        queue_order = result+1
     
 
     cursor.execute("""
