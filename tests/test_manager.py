@@ -32,8 +32,11 @@ def test_join(manager):
     assert manager.get_length(2) == 2
 
 def test_leave(manager):
+    tokens: list[Token]
+
     for i in range(5):
         token = Token("Guest")
+        tokens.append(token)
         manager.join(token, 2)
 
     manager.leave(2)
@@ -41,6 +44,10 @@ def test_leave(manager):
 
     manager.leave(2)
     assert manager.get_length(2) == 3
+
+    assert manager.queues[2].queues == [tokens[2], tokens[3], tokens[4]]
+    assert tokens[2].pos == 0
+    assert tokens[2].status == "In Service"
 
 def test_leave_more_than_tokens(manager):
     for i in range(2):
