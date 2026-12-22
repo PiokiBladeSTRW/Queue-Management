@@ -44,7 +44,7 @@ class TokenManager:
     # -- QUEUE MODIFICATION --
     def join(self, token: Token, queue_tier: int):
         pos = self.queues[queue_tier].join( token )
-        token.join(pos, *db.add_token(token.user_name))
+        token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
 
         if( pos == 0):
             db.change_status(token.id, "In Service")
