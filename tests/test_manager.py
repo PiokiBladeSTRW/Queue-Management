@@ -34,10 +34,10 @@ def test_leave(manager):
         tokens.append(token)
         manager.join(token, 2)
 
-    manager.leave(2)
+    manager.leave()
     assert manager.get_length(2) == 4
 
-    manager.leave(2)
+    manager.leave()
     assert manager.get_length(2) == 3
 
     assert manager.queues[2].queue == [tokens[2], tokens[3], tokens[4]]
@@ -49,11 +49,11 @@ def test_leave_more_than_tokens(manager):
         token = Token("Guest")
         manager.join(token, 2)
 
-    manager.leave(2)
-    manager.leave(2)
+    manager.leave()
+    manager.leave()
 
     with pytest.raises(IndexError, match="Invalid Request! Queue is Empty!"):
-        manager.leave(2)
+        manager.leave()
 
 def test_cancel(manager):
     tokens: list[Token] =[]
@@ -94,7 +94,7 @@ def test_cancel_completed_token(manager):
         token = Token("Guest")
         manager.join(token, 2)
 
-    manager.leave(2)
+    manager.leave()
 
     with pytest.raises(ValueError, match ="Invalid Request! No user of such ID"):
         manager.cancel(1, 2)
@@ -116,7 +116,7 @@ def test_tier_isolation(manager):
     assert [tokens[0].display_id, tokens[1].display_id, tokens[2].display_id] == ["T-1", "T-2", "T-3"]
     assert [tokens[0].pos, tokens[1].pos, tokens[2].pos] == [0,0,0]
 
-    manager.leave(1)
+    manager.leave()
 
     assert manager.get_length(0) == 1
     assert manager.get_length(1) == 0
