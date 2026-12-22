@@ -85,6 +85,6 @@ class TokenManager:
 
 
     # -- DANGER (USE WITH CAUTION) --
-    def clear_history(self, queue_tier:int):
+    def clear_history(self):
         self.clearQueue()
         db.wipe_database()
