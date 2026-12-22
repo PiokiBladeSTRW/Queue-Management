@@ -22,7 +22,7 @@ def test_join(manager):
     assert [token1.display_id, token2.display_id] == ["T-1", "T-2"]
     assert [token1.pos, token2.pos] == [0,1]
     assert [token1.status, token2.status] == ["In Service", "Waiting"]
-    
+
     assert manager.queues[2].queue == [token1, token2]
     assert manager.get_length(2) == 2
 
@@ -140,3 +140,13 @@ def test_tier_isolation(manager):
     assert manager.get_length(2) == 1
     assert manager.queues[0].queue == [tokens[0]]
     assert manager.queues[2].queue == [tokens[2]]
+
+def test_diff_tier_cancel(manager):
+    token = Token("Guest")
+    manager.join(token,0)
+
+    with pytest.raises(ValueError, match="Invalid Request! No user of such ID"):
+        manager.cancel(token.id, 2)
+
+    with pytest.raises(ValueError, match="Invalid Request! No user of such ID"):
+        manager.get_info(token.disp_id, 2)
