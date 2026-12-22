@@ -81,7 +81,7 @@ def test_cancel_service_token(manager):
         tokens.append(token)
         manager.join(token, 2)
 
-    manager.cancel(1, 2)
+    manager.cancel(tokens[0].id, 2)
 
     assert manager.queues[2].queue == [tokens[1], tokens[2]]
     assert tokens[1].status == "In Service"
