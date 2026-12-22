@@ -6,7 +6,6 @@ class Queue:
     # -- SETUP --
     def __init__(self):
         self.queue = []
-        self.queue_changed = Signal()
 
     # def getQueueFromDB(self):
     #     receiving_token = db.get_receiving_token()
@@ -21,8 +20,6 @@ class Queue:
     # -- QUEUE MODIFICATION --
     def join(self, token: Token):
         self.queue.append( token )
-        
-        self.queue_changed.emit()
         return self.get_length() -1
 
     def leave(self):
@@ -33,7 +30,6 @@ class Queue:
 
         for token in self.queue:
             token.update_pos()
-        self.queue_changed.emit()
 
         return leaving_token
 
@@ -59,9 +55,7 @@ class Queue:
 
         
         # if(cancel_pos == 0):
-        #     db.change_status(self.get_receiving_service_token().id, "In Service")
-
-        self.queue_changed.emit()        
+        #     db.change_status(self.get_receiving_service_token().id, "In Service")   
             
 
     # -- QUEUE DATA FETCH --

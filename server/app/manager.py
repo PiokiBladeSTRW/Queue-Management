@@ -10,6 +10,7 @@ class TokenManager:
     def __init__(self, tier_count=4, db_name =None):
         self.tier_count = tier_count
         self.queues: list[Queue] = []
+        self.queue_changed = Signal()
 
         self.status = 0
         db.setup_database(db_name)
