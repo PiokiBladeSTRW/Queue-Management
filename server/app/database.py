@@ -25,6 +25,7 @@ def setup_database(db_name = None):
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             display_id INTEGER NOT NULL,
             user_name TEXT NOT NULL,
+            queue_no INTEGER NOT NULL,
             status TEXT NOT NULL,
             issued_at INT NOT NULL,
             called_at INT,
@@ -50,7 +51,7 @@ def setup_database(db_name = None):
 
 
 # adding a new token
-def add_token(user_name: str, status="Waiting"):
+def add_token(user_name: str, queue_no:int, status="Waiting"):
     conn = sqlite3.connect(DB_NAME, timeout = 10.0, isolation_level=None)
     cursor = conn.cursor()
 
@@ -78,11 +79,12 @@ def add_token(user_name: str, status="Waiting"):
         INSERT INTO tokens (
             display_id,
             user_name,
+            queue_no,
             status,
             issued_at
         )
         VALUES (?, ?, ?, ?)
-    """, (display_id, user_name, status, issued_at))
+    """, (display_id, user_name, queue_no, status, issued_at))
 
     token_id = cursor.lastrowid
     cursor.execute("COMMIT")
@@ -143,6 +145,7 @@ def get_all_tokens():
             id,
             display_id,
             user_name,
+            queue_no,
             status,
             issued_at,
             called_at,
@@ -202,6 +205,7 @@ def display_tokens():
         "ID",
         "Token",
         "User Name",
+        "Queue No",
         "Status",
         "Issued At",
         "Called At",
@@ -209,7 +213,7 @@ def display_tokens():
         "Cancelled At"
     ]
 
-    widths = [5, 10, 10, 13, 21, 22, 21, 22]
+    widths = [5, 10, 10, 10, 13, 21, 22, 21, 22]
 
     total_width = sum(widths) + 3 * (len(widths) - 1)
 
@@ -235,10 +239,11 @@ def display_tokens():
                 str(token[1]),
                 str(token[2]),
                 str(token[3]),
-                str(token[4] or "N/A"),
+                str(token[4]),
                 str(token[5] or "N/A"),
                 str(token[6] or "N/A"),
-                str(token[7] or "N/A")
+                str(token[7] or "N/A"),
+                str(token[8] or "N/A")
             ]
 
             print(" | ".join(
