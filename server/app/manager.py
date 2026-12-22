@@ -29,10 +29,10 @@ class TokenManager:
         receiving_token = db.get_receiving_token()
         tokens_in_queue = db.get_waiting_tokens()
 
-        # stored_token -> (id, disp_id, user_name)
+        # stored_token -> (id, disp_id, user_name, queue_no, isued_at)
         for stored_token in (receiving_token + tokens_in_queue):
             token = Token(stored_token[2])
-            token.join(self.join(token), stored_token[0], stored_token[1])
+            token.join(stored_token[3], self.join(token), stored_token[0], stored_token[1])
 
     def clearQueue(self):
         self.queue= []

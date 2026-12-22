@@ -168,7 +168,7 @@ def get_waiting_tokens():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, display_id, user_name, issued_at
+        SELECT id, display_id, user_name, queue_no, issued_at
         FROM tokens
         WHERE status = 'Waiting'
         ORDER BY id ASC
