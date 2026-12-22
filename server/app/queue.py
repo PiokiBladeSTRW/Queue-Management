@@ -16,16 +16,12 @@ class Queue:
     #     for stored_token in (receiving_token + tokens_in_queue):
     #         token = Token(stored_token[2])
     #         token.join(self.join(token), stored_token[0], stored_token[1])
-    
+
 
     # -- QUEUE MODIFICATION --
     def join(self, token: Token):
         self.queue.append( token )
-        token.join(self.get_length() - 1, *db.add_token(token.user_name))
-
-        if( self.get_length == 1):
-            db.change_status(token.id, "In Service")
-
+        
         self.queue_changed.emit()
         return self.get_length() -1
 

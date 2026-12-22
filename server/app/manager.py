@@ -32,22 +32,22 @@ class TokenManager:
         # stored_token -> (id, disp_id, user_name, queue_tier, isued_at)
         for stored_token in (receiving_token + tokens_in_queue):
             token = Token(stored_token[2])
-            token.join(stored_token[3], self.join(token), stored_token[0], stored_token[1], stored_token[4])
+            token.join(stored_token[3], self.join(token, stored_token[3]), stored_token[0], stored_token[1], stored_token[4])
 
     def clearQueue(self):
         self.queue= []
 
 
     # -- QUEUE MODIFICATION --
-    def join(self, token: Token):
-        self.queue.append( token )
-        token.join(self.get_length() - 1, *db.add_token(token.user_name))
+    def join(self, token: Token, queue_tier: int):
+        pos = self.queues[queue_tier].join( token )
+        token.join(pos, *db.add_token(token.user_name))
 
-        if( self.get_length == 1):
+        if( pos == 0):
             db.change_status(token.id, "In Service")
 
         self.queue_changed.emit()
-        return self.get_length() -1
+        return pos
 
     def leave(self):
         if(self.get_length() == 0):
