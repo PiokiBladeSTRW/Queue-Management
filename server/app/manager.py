@@ -57,11 +57,21 @@ class TokenManager:
         self.promote_to_service()
         self.queue_changed.emit()
 
+    def in_service_status(self, token: Token):
+        token.status = "In Service"
+        db.change_status(token.id, "In Service")
+
+    def service_pos_update(self, token: Token, pos: int):
+        token.pos = pos
+        db.change_service_pos(token.id, pos)
+
     def promote_to_service(self):
         if(len(self.service_queue) >0 and self.current_wrr < self.wrr_ratio):
-            head_token = self.queues[0].leave()
+            head_token:Token = self.queues[0].leave()
             self.service_queue.insert(0, head_token)
             self.current_wrr += 1
+
+            self.in_service_status(head_token)
 
         else:
             incoming_token:Token = self.highest_priority_token()
@@ -71,11 +81,16 @@ class TokenManager:
                     head_token = self.queues[0].leave()
                     self.service_queue.insert(0, head_token)
                     self.current_wrr = 1
+
+                    self.in_service_status(head_token)
                 else:
                     return None
 
             self.queues[incoming_token.queue_tier].leave()
             self.service_queue.append(incoming_token)
+
+            for indx, token in enumerate(self.service_queue):
+                self.service_pos_update(token, indx)
 
             # Reset to Follow WRR
             if(self.current_wrr == self.wrr_ratio):
@@ -91,9 +106,6 @@ class TokenManager:
     def join(self, token: Token, queue_tier: int):
         pos = self.queues[queue_tier].join( token )
         token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
-
-        if( pos == 0):
-            db.change_status(token.id, "In Service")
 
         self.queue_changed.emit()
         return pos
