@@ -1,38 +1,22 @@
 from server.app.token_model import Token
-import server.app.database as db
-
 from server.app.signal import Signal
 
 class Queue:
 
     # -- SETUP --
-    def __init__(self, db_name =None):
+    def __init__(self):
         self.queue = []
         self.queue_changed = Signal()
-        self.status = 0
 
-        db.setup_database(db_name)
+    # def getQueueFromDB(self):
+    #     receiving_token = db.get_receiving_token()
+    #     tokens_in_queue = db.get_waiting_tokens()
 
-    def start_queue(self):
-        self.status = 1
-        self.getQueueFromDB()
-
-    def stop_queue(self):
-        self.status = 0
-        self.clearQueue()
-
-    def getQueueFromDB(self):
-        receiving_token = db.get_receiving_token()
-        tokens_in_queue = db.get_waiting_tokens()
-
-        # stored_token -> (id, disp_id, user_name)
-        for stored_token in (receiving_token + tokens_in_queue):
-            token = Token(stored_token[2])
-            token.join(self.join(token), stored_token[0], stored_token[1])
-
-    def clearQueue(self):
-        self.queue= []
-
+    #     # stored_token -> (id, disp_id, user_name)
+    #     for stored_token in (receiving_token + tokens_in_queue):
+    #         token = Token(stored_token[2])
+    #         token.join(self.join(token), stored_token[0], stored_token[1])
+    
 
     # -- QUEUE MODIFICATION --
     def join(self, token: Token):

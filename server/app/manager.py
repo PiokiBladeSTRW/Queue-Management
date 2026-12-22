@@ -2,19 +2,23 @@ from server.app.token_model import Token
 import server.app.database as db
 
 from server.app.signal import Signal
+from server.app.queue import Queue
 
 class TokenManager:
 
     # -- SETUP --
-    def __init__(self, db_name =None):
-        self.queue = []
-        self.queue_changed = Signal()
-        self.status = 0
+    def __init__(self, queue_count=4, db_name =None):
+        self.queueCount = queue_count
+        self.queues: list[Queue] = []
 
+        self.status = 0
         db.setup_database(db_name)
 
     def start_queue(self):
         self.status = 1
+        for i in range(self.queueCount):
+            self.queues.append([])
+
         self.getQueueFromDB()
 
     def stop_queue(self):
