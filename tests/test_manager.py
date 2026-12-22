@@ -61,36 +61,30 @@ def test_leave_more_than_tokens(manager):
         manager.leave(2)
 
 def test_cancel(manager):
-    token1 = Token("Guest")
-    token2 = Token("Guest")
-    token3 = Token("Guest")
+    tokens: list[Token]
 
-    manager.join(token1, 2)
-    manager.join(token2, 2)
-    manager.join(token3, 2)
+    for i in range(3):
+        token = Token("Guest")
+        tokens.append(token)
+        manager.join(token, 2)
 
-    manager.cancel(token2.id, 2)
+    manager.cancel(tokens[1].id, 2)
 
-    assert manager.queues[2].queue == [token1, token3]
-    assert token3.pos == 1
+    assert manager.queues[2].queue == [tokens[0], tokens[2]]
+    assert tokens[2].pos == 1
 
-def test_cancel_service_token(manager):
-    manager =TokenManager("temp_tokens.db")
-    manager.clear_history()
-    manager.start_queue()    
+def test_cancel_service_token(manager): 
+    tokens: list[Token]
 
-    token1 = Token("Guest")
-    token2 = Token("Guest")
-    token3 = Token("Guest")
-
-    manager.join(token1, 2)
-    manager.join(token2, 2)
-    manager.join(token3, 2)
+    for i in range(3):
+        token = Token("Guest")
+        tokens.append(token)
+        manager.join(token, 2)
 
     manager.cancel(1, 2)
 
-    assert manager.queues[2].queue == [token2, token3]
-    assert token2.status == "In Service"
+    assert manager.queues[2].queue == [tokens[1], tokens[2]]
+    assert tokens[1].status == "In Service"
 
 def test_cancel_non_existent_token(manager):
     for i in range(2):
