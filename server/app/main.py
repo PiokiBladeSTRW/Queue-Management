@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from server.app.token_model import Token
-from server.app.token_manager import TokenManager
+from server.app.manager import TokenManager
 
 # -- SETUP --
 class CreateTokenRequest(BaseModel):
