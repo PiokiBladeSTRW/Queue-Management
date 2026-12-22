@@ -65,47 +65,23 @@ class TokenManager:
             
 
     # -- QUEUE DATA FETCH --
-    def get_receiving_service_token(self):
-        if(self.get_length() > 0):
-            return self.queue[0]    
+    def get_receiving_service_token(self, queue_tier:int):
+        return self.queues[queue_tier].get_receiving_service_token()
 
-        raise IndexError("Invalid Request! Queue is Empty")
+    def get_info(self, disp_id: str, queue_tier: int):
+        return self.queues[queue_tier].get_info(disp_id)
 
-    def get_info(self, disp_id: str):
-
-        for token in self.queue:
-            if(token.display_id == disp_id):
-                return {
-                    "ID": token.id,
-                    "Display ID": token.display_id,
-                    "Position": token.pos,
-                    "Status": token.status
-                    #"Waiting For": time.time() - token.issued_at
-                }
-
-        raise ValueError("Invalid Request! No user of such ID")
-
-    def get_length(self):
-        return len(self.queue)
+    def get_length(self, queue_tier: int):
+        return self.queues[queue_tier].get_length()
     
-    def is_empty(self):
-        return self.get_length() == 0
+    def is_empty(self, queue_tier:int):
+        return self.queues[queue_tier].is_empty()
 
-    def view(self):
-        queue_data = []
-
-        for i in range(self.get_length()):
-            queue_dict= {
-                "id": self.queue[i].id,
-                "disp_id": self.queue[i].display_id,
-                "name": self.queue[i].user_name
-            }
-            queue_data.append(queue_dict)
-            
-        return queue_data
+    def view(self, queue_tier:int):            
+        return self.queues[queue_tier].view()
 
 
     # -- DANGER (USE WITH CAUTION) --
-    def clear_history(self):
-        self.queue = []
+    def clear_history(self, queue_tier:int):
+        self.queues[queue_tier].clear_history()
         db.wipe_database()

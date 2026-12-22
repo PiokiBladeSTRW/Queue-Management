@@ -108,4 +108,3 @@ class Queue:
     # -- DANGER (USE WITH CAUTION) --
     def clear_history(self):
         self.queue = []
-        db.wipe_database()
