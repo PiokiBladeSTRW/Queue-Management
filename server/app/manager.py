@@ -7,8 +7,8 @@ from server.app.queue import Queue
 class TokenManager:
 
     # -- SETUP --
-    def __init__(self, queue_count=4, db_name =None):
-        self.queueCount = queue_count
+    def __init__(self, tier_count=4, db_name =None):
+        self.tier_count = tier_count
         self.queues: list[Queue] = []
 
         self.status = 0
@@ -16,7 +16,7 @@ class TokenManager:
 
     def start_queue(self):
         self.status = 1
-        for i in range(self.queueCount):
+        for i in range(self.tier_count):
             self.queues.append([])
 
         self.getQueueFromDB()
@@ -29,7 +29,7 @@ class TokenManager:
         receiving_token = db.get_receiving_token()
         tokens_in_queue = db.get_waiting_tokens()
 
-        # stored_token -> (id, disp_id, user_name, queue_no, isued_at)
+        # stored_token -> (id, disp_id, user_name, queue_tier, isued_at)
         for stored_token in (receiving_token + tokens_in_queue):
             token = Token(stored_token[2])
             token.join(stored_token[3], self.join(token), stored_token[0], stored_token[1], stored_token[4])

@@ -5,15 +5,15 @@ class Token:
         self.display_id: str = None
         self.issued_at: int = None
         
-        self.queue_no: int = None
+        self.queue_tier: int = None
         self.pos: int = None
 
         self.user_name = user_name
         self.status = "Waiting"
 
         
-    def join(self, queue_no:int, position: int, main_id: int, display_id: int, issued_at:int):
-        self.queue_no = queue_no
+    def join(self, queue_tier:int, position: int, main_id: int, display_id: int, issued_at:int):
+        self.queue_tier= queue_tier
         self.pos = position
         self.issued_at = issued_at
         self.id = main_id

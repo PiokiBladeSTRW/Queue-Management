@@ -25,7 +25,7 @@ def setup_database(db_name = None):
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             display_id INTEGER NOT NULL,
             user_name TEXT NOT NULL,
-            queue_no INTEGER NOT NULL,
+            tier INTEGER NOT NULL,
             status TEXT NOT NULL,
             issued_at INT NOT NULL,
             called_at INT,
@@ -51,7 +51,7 @@ def setup_database(db_name = None):
 
 
 # adding a new token
-def add_token(user_name: str, queue_no:int, status="Waiting"):
+def add_token(user_name: str, queue_tier:int, status="Waiting"):
     conn = sqlite3.connect(DB_NAME, timeout = 10.0, isolation_level=None)
     cursor = conn.cursor()
 
@@ -79,12 +79,12 @@ def add_token(user_name: str, queue_no:int, status="Waiting"):
         INSERT INTO tokens (
             display_id,
             user_name,
-            queue_no,
+            tier,
             status,
             issued_at
         )
         VALUES (?, ?, ?, ?)
-    """, (display_id, user_name, queue_no, status, issued_at))
+    """, (display_id, user_name, queue_tier, status, issued_at))
 
     token_id = cursor.lastrowid
     cursor.execute("COMMIT")
@@ -145,7 +145,7 @@ def get_all_tokens():
             id,
             display_id,
             user_name,
-            queue_no,
+            tier,
             status,
             issued_at,
             called_at,
@@ -168,7 +168,7 @@ def get_waiting_tokens():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, display_id, user_name, queue_no, issued_at
+        SELECT id, display_id, user_name, tier, issued_at
         FROM tokens
         WHERE status = 'Waiting'
         ORDER BY id ASC
