@@ -66,7 +66,7 @@ class Queue:
         if(self.get_length() > 0):
             return self.queue[0]    
 
-        raise IndexError("Invalid Request! Queue is Empty")
+        return None
 
     def get_info(self, disp_id: str):
 
