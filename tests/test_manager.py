@@ -150,3 +150,19 @@ def test_diff_tier_cancel(manager):
 
     with pytest.raises(ValueError, match="Invalid Request! No user of such ID"):
         manager.get_info(token.disp_id, 2)
+
+def test_tier_persistence(manager):
+    tokens: list[Token] = []
+    for i in range(3):
+        token = Token("Guest")
+        tokens.append(token)
+        manager.join(token, i)
+
+    manager.cancel(tokens[0].id, 1)
+
+    reloaded = TokenManager("temp_tokens.db")
+    reloaded.start_queue()
+
+    assert reloaded.queues[0].queue[0].id == tokens[0].id
+    assert reloaded.queues[2].queue[0].id == tokens[0].id
+    assert reloaded.get_length(1) == 0
