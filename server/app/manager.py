@@ -36,7 +36,8 @@ class TokenManager:
             token.join(stored_token[3], self.join(token, stored_token[3]), stored_token[0], stored_token[1], stored_token[4])
 
     def clearQueue(self):
-        self.queue= []
+        for i in range(self.tier_count):
+            self.queues[i].clearQueue()
 
 
     # -- QUEUE MODIFICATION --
@@ -84,5 +85,5 @@ class TokenManager:
 
     # -- DANGER (USE WITH CAUTION) --
     def clear_history(self, queue_tier:int):
-        self.queues[queue_tier].clear_history()
+        self.clearQueue()
         db.wipe_database()

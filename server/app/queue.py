@@ -16,6 +16,9 @@ class Queue:
     #         token = Token(stored_token[2])
     #         token.join(self.join(token), stored_token[0], stored_token[1])
 
+    def clearQueue(self):
+        self.queue = []
+
 
     # -- QUEUE MODIFICATION --
     def join(self, token: Token):
@@ -97,8 +100,3 @@ class Queue:
             queue_data.append(queue_dict)
             
         return queue_data
-
-
-    # -- DANGER (USE WITH CAUTION) --
-    def clear_history(self):
-        self.queue = []
