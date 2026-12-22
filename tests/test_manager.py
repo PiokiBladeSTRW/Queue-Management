@@ -126,3 +126,22 @@ def test_multi_token_join_together(manager):
     assert len(set(disp_ids)) == 100
     assert positions == list(range(100))
     assert manager.queues[2].get_length() == 100    
+
+def test_tier_isolation(manager):
+    tokens: list[Token] =[]
+
+    for i in range(3):
+        token = Token("Guest")
+        tokens.append(token)
+        manager.join(token, i)
+
+    assert [tokens[0].display_id, tokens[1].display_id, tokens[2].display_id] == ["T-1", "T-2", "T-3"]
+    assert [tokens[0].pos, tokens[1].pos, tokens[3].pos] == [0,0,0]
+
+    manager.leave(1)
+
+    assert manager.get_length(0) == 1
+    assert manager.get_length(1) == 0
+    assert manager.get_length(2) == 1
+    assert manager.queues[0].queue == [tokens[0]]
+    assert manager.queues[2].queue == [tokens[2]]
