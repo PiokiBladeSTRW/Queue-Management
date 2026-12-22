@@ -13,6 +13,9 @@ class TokenManager:
         self.service_queue = []
         self.queue_changed = Signal()
 
+        self.wrr_ratio = 3
+        self.current_wrr = 0
+
         self.status = 0
         db.setup_database(db_name)
 
@@ -43,12 +46,32 @@ class TokenManager:
 
     # -- SERVICE QUEUE --
     def leave(self):
-        leaving_token = self.service_queue.pop( 0 )
+        leaving_token = self.service_queue[0]
         db.change_status(leaving_token.id, "Served")
+
+        # Pull From Q0
+        if(self.get_length(0) > 0 and self.current_wrr < self.wrr_ratio):
+            head_token = self.queues[0].queue.pop(0)
+            self.service_queue[0] = head_token
+            self.current_wrr += 1
+
+        # Pull From Q1..QN
+        else:
+            self.service_queue.pop(0)
+
+            incoming_token = self.highest_priority_token()
+            self.service_queue.append(incoming_token)
+
+            # Reset to follow WRR
+            if(self.current_wrr == self.wrr_ratio):
+                self.current_wrr = 0
+
+
+        # Reset WRR for half cases
+        if(self.get_length(0) == 0 and self.current_wrr > 0):
+            self.current_wrr = 0
+
         self.queue_changed.emit()
-
-        # Update Queue From the N queues
-
 
 
     # -- QUEUES MODIFICATION --
@@ -62,12 +85,12 @@ class TokenManager:
         self.queue_changed.emit()
         return pos
 
-    def leave(self, queue_tier:int):
+    # def leave(self, queue_tier:int):
 
-        leaving_token: Token = self.queues[queue_tier].leave()
-        db.change_status(leaving_token.id, "Served")
+    #     leaving_token: Token = self.queues[queue_tier].leave()
+    #     db.change_status(leaving_token.id, "Served")
 
-        self.queue_changed.emit()
+    #     self.queue_changed.emit()
 
     def cancel(self, id:int, queue_tier:int):
         self.queues[queue_tier].cancel(id)       
