@@ -27,6 +27,7 @@ def setup_database(db_name = None):
             user_name TEXT NOT NULL,
             tier INTEGER NOT NULL,
             queue_order INTEGER NOT NULL,
+            service_pos INTEGER,
             status TEXT NOT NULL,
             issued_at INT NOT NULL,
             called_at INT,
@@ -138,6 +139,22 @@ def change_status(token_id, new_status):
     conn.commit()
     conn.close()
 
+# Change Token Service Pos
+def change_service_pos(token_id, service_pos):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+
+    current_time = int(time.time())
+
+    cursor.execute("""
+        UPDATE tokens
+        SET service_pos = ?
+        WHERE id = ?
+    """, (service_pos, token_id))
+
+    conn.commit()
+    conn.close()
+
 # Clean Database
 def wipe_database():
     conn = sqlite3.connect(DB_NAME)
@@ -202,7 +219,7 @@ def get_receiving_token():
         SELECT id, display_id, user_name, tier, issued_at
         FROM tokens
         WHERE status = 'In Service'
-        ORDER BY queue_order ASC
+        ORDER BY service_pos ASC
     """)
 
     rows = cursor.fetchall()
