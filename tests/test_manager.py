@@ -311,3 +311,15 @@ def test_q0_bypasses(manager):
 
     assert manager.service_queue == [tokens[1], tokens[2], q0_token]
     assert manager.get_length(2) == 2
+
+def test_service_persistence(manager):
+    tokens = [Token("Guest") for i in range(5)]
+    for t in tokens:
+        manager.join(t, 0)
+        
+    manager.leave()
+
+    reloaded = TokenManager("temp_tokens.db")
+    reloaded.start_queue()
+
+    assert manager.service_queue == [tokens[1], tokens[2], tokens[3]]
