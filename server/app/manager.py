@@ -292,8 +292,9 @@ class TokenManager:
 
     # -- ETA --
     def eta_update(self, served_token: Token, served_at:int):
-        s_act = max(1,served_at - served_token.called_at)
-        self.ETA.update(s_act)
+        if(served_token.called_at != None):
+            s_act = max(1,served_at - served_token.called_at)
+            self.ETA.update(s_act)
         self.arrival_rate_calc()
 
     def arrival_rate_calc(self):
