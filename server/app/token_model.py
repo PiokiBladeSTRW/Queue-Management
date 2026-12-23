@@ -4,6 +4,7 @@ class Token:
         self.id: int = None
         self.display_id: str = None
         self.issued_at: int = None
+        self.called_at: int = None
         
         self.queue_tier: int = None
         self.pos: int = None
