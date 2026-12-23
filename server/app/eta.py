@@ -14,6 +14,9 @@ class ETA_Handler:
         self.s_hat_calc(s_act)
     
     def eta_calc(self, arrival_rate:int, customers_ahead: int):
+        if(not self.s_hat):
+            return (None, None)
+        
         r = self.preem_time_calc(arrival_rate)
         lower = self.base_wait_calc(customers_ahead)
         upper = self.buffer_wait_calc(lower, customers_ahead, r)
