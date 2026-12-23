@@ -53,7 +53,7 @@ class TokenManager:
         # stored_token -> (id, disp_id, user_name, queue_tier, isued_at)
         for row in receiving_tokens:
             token_id, disp_id, user_name, tier, issued_at = row
-            if(tier <=0 or tier <self.tier_count):
+            if(tier <0 or tier >=self.tier_count):
                 continue
 
             token = Token(user_name)
@@ -66,7 +66,7 @@ class TokenManager:
 
         for row in waiting_tokens:
             token_id, disp_id, user_name, tier, issued_at = row
-            if(tier <=0 or tier <self.tier_count):
+            if(tier <0 or tier >=self.tier_count):
                 continue
 
             token = Token(user_name)
