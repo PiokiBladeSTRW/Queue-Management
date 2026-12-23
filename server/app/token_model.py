@@ -12,6 +12,9 @@ class Token:
         self.status = "Waiting"
         self.renege_status = None
 
+        self.prompt_time :int = None
+        self.grace_time: int = None
+
         
     def join(self, queue_tier:int, position: int, main_id: int, display_id: int, issued_at:int):
         self.queue_tier= queue_tier

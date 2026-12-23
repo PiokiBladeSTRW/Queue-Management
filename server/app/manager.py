@@ -179,6 +179,7 @@ class TokenManager:
 
 
         for token in tokens_notified:
+            token.prompt_time = now
             token.renege_status = "PENDING"
             # SEND NOTIFICATION TO PER TOKEN SOMEHOW
 
