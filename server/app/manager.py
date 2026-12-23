@@ -332,10 +332,7 @@ class TokenManager:
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
         self.pending_timeout_scan()
-        self.grace_timeout_scan()
-        self.renege_notif_broadcast()
-        self.update_eta_tokens()
-        
+        self.grace_timeout_scan()        
         if(queue_tier < self.tier_count-1):
             self.priority_count += 1
 
@@ -345,7 +342,10 @@ class TokenManager:
 
             self.promote_to_service()
             self.queue_changed.emit()
-            return pos
+            
+        self.renege_notif_broadcast()
+        self.update_eta_tokens()
+        return pos
 
     def rejoin_from_grace(self, id:int):
         chosen_token= None
@@ -479,7 +479,7 @@ class TokenManager:
         token.renege_status = "READY"
         token.ready_code = None
         self.accepted_notifs += 1
-        
+
         self.promote_to_service()
         self.update_eta_tokens()
         self.queue_changed.emit()
