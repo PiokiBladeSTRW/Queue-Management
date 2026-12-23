@@ -137,6 +137,13 @@ def change_status(token_id, new_status):
             SET status = ?, cancelled_at = ?
             WHERE id = ?
         """, (new_status, current_time, token_id))
+
+    else:
+        cursor.execute("""
+            UPDATE tokens
+            SET status = ?
+            WHERE id = ?
+        """, (new_status, token_id))    
         
     conn.commit()
     conn.close()
