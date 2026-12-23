@@ -127,9 +127,9 @@ def change_status(token_id, new_status):
     elif new_status == "In Service":
         cursor.execute("""
             UPDATE tokens
-            SET status = ?, called_at = ?
+            SET status = ?
             WHERE id = ?
-        """, (new_status, current_time, token_id))
+        """, (new_status, token_id))
 
     elif new_status == "Cancelled":
         cursor.execute("""
@@ -153,6 +153,13 @@ def change_service_pos(token_id, service_pos):
         SET service_pos = ?
         WHERE id = ?
     """, (service_pos, token_id))
+
+    if(service_pos == 0):
+        cursor.execute("""
+            UPDATE tokens
+            SET called_at = ?
+            WHERE id = ?
+        """, (current_time, token_id))
 
     conn.commit()
     conn.close()
