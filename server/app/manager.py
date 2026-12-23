@@ -91,7 +91,7 @@ class TokenManager:
                 promoted = True
                 continue
 
-            incoming_token = self.highest_priority_token()
+            incoming_token = self.highest_ready_token()
 
             if(incoming_token != None):
                 self.queues[incoming_token.queue_tier].cancel(incoming_token.id)
@@ -186,35 +186,28 @@ class TokenManager:
 
         return eff_tier
 
-    def highest_priority_token(self):
-        head_tokens = [self.queues[i].get_receiving_service_token() for i in range(1, self.tier_count)]
-        head_tokens= [t for t in head_tokens if t != None]
+    def highest_ready_token(self):
+        now = int(time.time())
+        best_token = None
+        best_eff_tier = None
 
-        if not head_tokens:
-            return None
+        for tier in range(1, self.tier_count):
+            token = self.first_ready_token(tier)
+            if(token is None):
+                continue
 
-        now = time.time()
-        eff_tiers = [self.eff_priority(token, now) for token in head_tokens]
+            eff_tier = self.eff_priority(token, now)
 
-        highest_tier = min(eff_tiers)
-        highest_tier_index = eff_tiers.index(highest_tier)
-        highest_token = head_tokens[highest_tier_index]
+            # Tie Handle
+            if(
+                best_token == None
+                or eff_tier < best_eff_tier
+                or (eff_tier == best_eff_tier and token.issued_at < best_token.issued_at)
+            ):
+                best_token = token
+                best_tier = eff_tier
 
-        # Tie
-        if( eff_tiers.count(highest_tier) > 1):
-            last_index = highest_tier_index
-
-            for i in range(eff_tiers.count(highest_tier) - 1):
-                tie_token_index = eff_tiers.index(highest_tier, last_index+ 1)
-                tie_token = head_tokens[tie_token_index]
-
-                if(tie_token.issued_at < highest_token.issued_at):
-                    highest_token = tie_token
-
-                last_index = tie_token_index
-        
-        return highest_token
-
+        return best_token
 
 
     # def leave(self, queue_tier:int):
