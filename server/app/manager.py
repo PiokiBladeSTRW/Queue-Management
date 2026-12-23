@@ -71,45 +71,57 @@ class TokenManager:
         token.pos = pos
         db.change_service_pos(token.id, pos)
 
+    def first_ready_token(self, queue_tier:int):
+        for token in self.queues[queue_tier].queue:
+            if (token.renege_status == "READY"):
+                return token
+
+        return None
+
     def promote_to_service(self):
-        if(len(self.service_queue) == 3):
-            return None
+        promoted = False
 
-        if(self.get_length(0) >0 and self.current_wrr < self.wrr_ratio):
-            head_token:Token = self.queues[0].leave()
-            self.service_queue.insert(0, head_token)
-            self.current_wrr += 1
+        while (len(self.service_queue) < 3):
+            q0_token = self.first_ready_token(0)
 
-        else:
-            incoming_token:Token = self.highest_priority_token()
+            if(q0_token != None and self.current_wrr < self.wrr_ratio):
+                self.queues[0].cancel(q0_token.id)
+                self.service_queue.insert(0, q0_token)
+                self.current_wrr += 1
+                promoted = True
+                continue
 
-            if(incoming_token == None):
-                if(self.get_length(0)>0):
-                    head__token = self.queues[0].leave()
-                    self.service_queue.insert(0, head__token)
-                    self.current_wrr = 1
-                else:
-                    return None
+            incoming_token = self.highest_priority_token()
 
-            else:
-
-                self.queues[incoming_token.queue_tier].leave()
+            if(incoming_token != None):
+                self.queues[incoming_token.queue_tier].cancel(incoming_token.id)
                 self.service_queue.append(incoming_token)
+                promoted = True
 
-                # Reset to Follow WRR
-                if(self.current_wrr == self.wrr_ratio):
+                # Reset WRR
+                if (self.current_wrr == self.wrr_ratio):
                     self.current_wrr = 0
 
-        
+            # WRR hit but rest queue empty
+            elif(q0_token != None):
+                self.queues[0].cancel(q0_token.id)
+                self.service_queue.insert(0, q0_token)
+                self.current_wrr = 1
+                promoted = True
+            else:
+                break
+
+        if (not promoted):
+            return None
+
         for indx, token in enumerate(self.service_queue):
             self.service_pos_update(token, indx)
             if(token.status != "In Service"):
                 self.in_service_status(token)
 
-        # Reset WRR for half cases
-        if(self.get_length(0) == 0 and self.current_wrr > 0):
+        # Reset WRR when Q0 has no ready token left
+        if (self.first_ready_token(0)== None and self.current_wrr > 0):
             self.current_wrr = 0
-
 
     def renege_notif_broadcast(self):
         if(self.accepted_notifs >= self.max_renege_notifs):
