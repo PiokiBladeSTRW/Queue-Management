@@ -1,4 +1,5 @@
 from server.app.token_model import Token
+from server.app.eta import ETA_Handler
 import server.app.database as db
 
 import time, threading
@@ -23,6 +24,7 @@ class TokenManager:
         self.pending_timeout = 180
         self.grace_timeout = 300
 
+        self.ETA= ETA_Handler()
         self.cached_arrival_rate: int = None
         self.last_rate_check:int = None
         self.priority_count:int = 0
@@ -217,6 +219,14 @@ class TokenManager:
 
         self.priority_count = 0
         self.last_rate_check = now
+
+    def eta_calc(self, served_token:Token, served_at: int, checking_token: Token):
+        s_actual = served_at - served_token.called_at
+        self.arrival_rate_calc()
+
+        estimated_time = self.ETA.eta_calc(s_actual, self.cached_arrival_rate, checking_token.pos)
+
+        return estimated_time
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
