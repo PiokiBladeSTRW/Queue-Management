@@ -23,6 +23,10 @@ class TokenManager:
         self.pending_timeout = 180
         self.grace_timeout = 300
 
+        self.cached_preem_rate: int = None
+        self.last_rate_check:int = None
+        self.priority_count:int = 0
+
         self.lock = threading.Lock()
 
         self.status = 0
@@ -33,6 +37,7 @@ class TokenManager:
         for i in range(self.tier_count):
             q = Queue()
             self.queues.append(q)
+        self.last_rate_check = int(time.time())
         self.getQueueFromDB()
 
     def stop_queue(self):
