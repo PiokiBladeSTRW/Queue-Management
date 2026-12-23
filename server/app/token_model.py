@@ -10,6 +10,7 @@ class Token:
 
         self.user_name = user_name
         self.status = "Waiting"
+        self.renege_status = None
 
         
     def join(self, queue_tier:int, position: int, main_id: int, display_id: int, issued_at:int):
