@@ -298,3 +298,16 @@ def test_tie_break(manager):
     assert manager.get_length(1) == 1
     assert manager.get_length(2) == 0
     assert manager.service_queue[-1] == t2
+
+def test_q0_bypasses(manager):
+    tokens = [Token("Guest") for i in range(5)]
+    for t in tokens:
+        manager.join(t, 2)
+
+    q0_token = Token("Guest")
+    manager.join(q0_token, 0)
+
+    manager.leave()
+
+    assert manager.service_queue == [tokens[1], tokens[2], q0_token]
+    assert manager.get_length(2) == 2
