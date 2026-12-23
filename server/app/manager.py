@@ -208,7 +208,7 @@ class TokenManager:
 
     # -- ETA --
     def eta_update(self, served_token: Token, served_at:int):
-        s_act = served_at - served_token.called_at
+        s_act = max(1,served_at - served_token.called_at)
         self.ETA.update(s_act)
         self.arrival_rate_calc()
 
@@ -216,11 +216,9 @@ class TokenManager:
         now = int(time.time())
         dt = (now - self.last_rate_check)
 
-        if(dt < 120):
-            if(self.cached_arrival_rate == None and dt>0):
-                self.cached_arrival_rate = self.priority_count / dt
-            else:
-                self.cached_arrival_rate = 0
+        if(dt < 30):
+            if(self.cached_arrival_rate == None):
+                self.cached_arrival_rate =0
 
             return None
 
@@ -235,7 +233,7 @@ class TokenManager:
         self.last_rate_check = now
 
     def eta_calc(self, checking_token: Token):
-        rate = 0.0  if checking_token.queue_tier == 0  else self.arrival_rate_calc()
+        rate = 0.0  if checking_token.queue_tier == 0  else self.cached_arrival_rate
         ahead = checking_token.pos
         for tier in range(checking_token.queue_tier):
             ahead += self.get_length(tier)
