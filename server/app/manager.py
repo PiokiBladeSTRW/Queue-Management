@@ -17,6 +17,8 @@ class TokenManager:
         self.wrr_ratio = 3
         self.current_wrr = 0
         self.deadlines = [10, 40]
+        self.accepted_notifs = 0
+        self.max_renege_notifs = 5
 
         self.lock = threading.Lock()
 
@@ -107,6 +109,43 @@ class TokenManager:
         # Reset WRR for half cases
         if(self.get_length(0) == 0 and self.current_wrr > 0):
             self.current_wrr = 0
+
+
+    def send_notifs(self):
+        if(self.accepted_notifs >= self.max_renege_notifs):
+            return None
+
+        now = int(time.time())
+        notif_count = self.max_renege_notifs - self.accepted_notifs
+        tokens_notified: list[Token] = []
+        pos =0
+
+        def eff_priority_key(token:Token):
+            return (self.eff_priority(token, now), token.issued_at)
+
+        remaining = notif_count - len(tokens_notified)
+        while( len(tokens_notified) < remaining ):
+            candidates = [
+                que.queue[pos]
+                for que in self.queues
+                if pos < que.get_length()
+            ]
+
+            if (not candidates):
+                break
+
+            candidates.sort(key=eff_priority_key)
+
+            for token in candidates[:notif_count]:
+                tokens_notified.append(token)
+
+
+            pos += 1
+            
+
+            
+
+
 
 
     # -- QUEUES MODIFICATION --
