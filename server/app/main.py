@@ -37,6 +37,26 @@ class WebsocketConnection:
             self.active_connections.remove(ws)
         print("Websocket Disconnected")
 
+    # Register Token
+    def register_token(self, token_id: int, ws:WebSocket):
+        self.token_sockets[token_id] = ws
+
+    # Send Reneging Ready Prompt
+    async def send_ready_prompt(self, data:dict):
+        ws = self.token_sockets.get(data["token_id"])
+        if ws is None:
+            return
+
+        payload = {
+            "type": "READY_PROMPT",
+            "data": data
+        }
+
+        try:
+            await ws.send_json(payload)
+        except Exception:
+            self.disconnect(ws)
+
     # Connected to Signal in manager, to send update to clients
     async def update_queue(self):
         payload = {
