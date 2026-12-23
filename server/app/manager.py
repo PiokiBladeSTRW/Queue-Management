@@ -102,11 +102,11 @@ class TokenManager:
         db.change_status(token.id, "In Service")
 
     def service_pos_update(self, token: Token, pos: int):
-        if(token.pos != pos):
+        if(token.pos != pos or token.called_at == None):
             token.pos = pos
             db.change_service_pos(token.id, pos)
 
-            if(pos == 0 and token.called_at == None):
+            if(pos == 0):
                 token.called_at = int(time.time())
 
     def first_ready_token(self, queue_tier:int):
