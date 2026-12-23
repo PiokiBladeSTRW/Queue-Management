@@ -1,34 +1,127 @@
 const API_BASE = window.location.origin;
 const WS_PROTOCOL = window.location.protocol === "https:" ? "wss:" : "ws:";
 const WS_URL = `${WS_PROTOCOL}//${window.location.host}/ws`;
+const STORAGE_KEY = "vq_my_token";
 
-// Views
 const joinView = document.getElementById("join-view");
 const ticketView = document.getElementById("ticket-view");
+const closedBanner = document.getElementById("queue-closed-banner");
+const joinError = document.getElementById("join-error");
+const ticketError = document.getElementById("ticket-error");
 
-// Inputs & Buttons
 const joinForm = document.getElementById("join-form");
 const inputName = document.getElementById("input-name");
+const inputTier = document.getElementById("input-tier");
 const btnJoin = document.getElementById("btn-join");
+const btnReady = document.getElementById("btn-ready");
+const btnRejoin = document.getElementById("btn-rejoin");
 const btnLeave = document.getElementById("btn-leave");
 
-// Display Fields
 const clientGreeting = document.getElementById("client-greeting");
 const ticketBox = document.getElementById("ticket-box");
+const myTierText = document.getElementById("my-tier");
 const myTokenText = document.getElementById("my-token");
 const myStatusText = document.getElementById("my-status");
+const myCountdownText = document.getElementById("my-countdown");
 const aheadCountText = document.getElementById("ahead-count");
 const etaTimeText = document.getElementById("eta-time");
 const servingNowText = document.getElementById("serving-now");
 
-let myTokenId = null;
-let waitingForNewToken = false;
-let latestTokens = [];
+let myToken = loadSavedToken();
+let latestData = null;
+let myCurrentState = null;
+let activeExpiresAt = null;
 
+function loadSavedToken() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
 
-// 1. WEBSOCKET CONNECTION
+function saveToken(token) {
+    myToken = token ? { id: token.id, tier: token.tier, disp_id: token.disp_id, name: token.name } : null;
+    if (myToken) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(myToken));
+    } else {
+        localStorage.removeItem(STORAGE_KEY);
+    }
+}
+
+function showError(el, msg) {
+    if (!msg) {
+        el.innerText = "";
+        el.classList.add("hidden");
+        return;
+    }
+    el.innerText = msg;
+    el.classList.remove("hidden");
+}
+
+async function readError(res, fallback) {
+    try {
+        const data = await res.json();
+        return data.detail || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function formatDuration(secs) {
+    if (secs === null || secs === undefined) return "--";
+    if (secs < 60) return `${secs}s`;
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return rem === 0 ? `${mins}m` : `${mins}m ${rem}s`;
+}
+
+function formatEta(lower, upper) {
+    if (lower === null || lower === undefined) return "Calc...";
+    if (lower === 0 && upper === 0) return "0s";
+    if (upper === null || upper === undefined || upper === lower) return formatDuration(lower);
+    return `${formatDuration(lower)}–${formatDuration(upper)}`;
+}
+
+function renderCountdown() {
+    if (!activeExpiresAt) {
+        myCountdownText.classList.add("hidden");
+        return;
+    }
+    const left = Math.max(0, activeExpiresAt - Math.floor(Date.now() / 1000));
+    const prefix = myCurrentState === "GRACE" ? "Grace expires in" : "Confirm within";
+    myCountdownText.innerText = `${prefix}: ${formatDuration(left)}`;
+    myCountdownText.classList.remove("hidden");
+}
+
+setInterval(renderCountdown, 1000);
+
+function findMyToken(data) {
+    if (!myToken) return null;
+
+    const serviceIdx = data.service_queue.findIndex(t => t.id === myToken.id);
+    if (serviceIdx !== -1) {
+        return { token: data.service_queue[serviceIdx], location: "SERVICE", serviceIdx };
+    }
+
+    const graceToken = data.grace_queue.find(t => t.id === myToken.id);
+    if (graceToken) {
+        return { token: graceToken, location: "GRACE" };
+    }
+
+    const queues = Array.isArray(data.queues) ? data.queues : [];
+    for (let tier = 0; tier < queues.length; tier++) {
+        const found = queues[tier].find(t => t.id === myToken.id);
+        if (found) {
+            return { token: found, location: "WAITING" };
+        }
+    }
+
+    return null;
+}
+
 let socket = null;
-
 function connectWebsocket() {
     socket = new WebSocket(WS_URL);
 
@@ -37,7 +130,6 @@ function connectWebsocket() {
     };
 
     socket.onclose = () => {
-        console.log("Client WebSocket Disconnected, retrying in 3s...");
         setTimeout(connectWebsocket, 3000);
     };
 
@@ -48,121 +140,241 @@ function connectWebsocket() {
     socket.onmessage = (event) => {
         const msg = JSON.parse(event.data);
         if (msg.type === "QUEUE_UPDATE") {
-            latestTokens = msg.data || [];
-            onQueueUpdate(latestTokens);
+            latestData = msg.data;
+            onQueueUpdate(latestData);
         }
     };
 }
 
 connectWebsocket();
 
-
-// 2. HANDLE LIVE QUEUE UPDATES
-function onQueueUpdate(tokens) {
-    // If the user just clicked Join and /create-token returned null, grab their newly added token
-    if (waitingForNewToken && tokens.length > 0) {
-        const newest = tokens[tokens.length - 1];
-        waitingForNewToken = false;
-        showTicketScreen(newest);
-    }
-
-    // Update "Now Serving"
-    servingNowText.innerText = tokens.length > 0 ? tokens[0].disp_id : "--";
-
-    if (myTokenId === null) return;
-
-    const myIndex = tokens.findIndex(t => t.id === myTokenId);
-
-    if (myIndex === -1) {
-        // Token was completed or removed
-        aheadCountText.innerText = "0";
-        etaTimeText.innerText = "Nil";
-        myStatusText.innerText = "Session completed";
-        ticketBox.classList.remove("your-turn");
-        return;
-    }
-
-    // Number of people ahead in line (0 means currently being served)
-    aheadCountText.innerText = `${myIndex}`;
-
-    // Dummy ETA placeholder (replace later with your ETA calculation)
-    etaTimeText.innerText = "Nil";
-
-    if (myIndex === 0) {
-        myStatusText.innerText = "It's your turn! Head to the counter.";
-        ticketBox.classList.add("your-turn");
-    } else {
-        myStatusText.innerText = "Waiting in queue...";
-        ticketBox.classList.remove("your-turn");
-    }
+if (myToken) {
+    showTicketScreen(myToken);
 }
 
-
 function showTicketScreen(token) {
-    myTokenId = token.id;
     myTokenText.innerText = token.disp_id;
+    myTierText.innerText = `Q${token.tier}`;
     clientGreeting.innerText = `Hello, ${token.name}!`;
-    etaTimeText.innerText = "Nil";
+    showError(joinError, "");
+    showError(ticketError, "");
 
     joinView.classList.add("hidden");
     ticketView.classList.remove("hidden");
 }
 
+function resetToJoinScreen() {
+    saveToken(null);
+    myCurrentState = null;
+    activeExpiresAt = null;
+    ticketBox.className = "ticket-box";
+    btnReady.classList.add("hidden");
+    btnRejoin.classList.add("hidden");
+    btnLeave.innerText = "Leave Queue";
+    btnLeave.classList.remove("hidden");
+    myCountdownText.classList.add("hidden");
+    showError(ticketError, "");
 
-// 3. JOIN QUEUE
+    ticketView.classList.add("hidden");
+    joinView.classList.remove("hidden");
+}
+
+function onQueueUpdate(data) {
+    closedBanner.classList.toggle("hidden", data.running);
+    btnJoin.disabled = !data.running;
+
+    servingNowText.innerText = data.service_queue.length > 0 ? data.service_queue[0].disp_id : "--";
+
+    if (!myToken) return;
+
+    const match = findMyToken(data);
+    ticketBox.className = "ticket-box";
+    btnReady.classList.add("hidden");
+    btnRejoin.classList.add("hidden");
+    activeExpiresAt = null;
+
+    if (!match) {
+        myCurrentState = "DONE";
+        aheadCountText.innerText = "-";
+        etaTimeText.innerText = "--";
+        myStatusText.innerText = data.running
+            ? "Session completed or expired."
+            : "Queue is stopped.";
+        btnLeave.innerText = "Join Again";
+        btnLeave.classList.remove("hidden");
+        renderCountdown();
+        return;
+    }
+
+    saveToken(match.token);
+    myTokenText.innerText = match.token.disp_id;
+    myTierText.innerText = `Q${match.token.tier}`;
+    clientGreeting.innerText = `Hello, ${match.token.name}!`;
+
+    if (match.location === "SERVICE") {
+        myCurrentState = "IN_SERVICE";
+        ticketBox.classList.add("your-turn");
+        aheadCountText.innerText = `${match.serviceIdx}`;
+        etaTimeText.innerText = "0s";
+        myStatusText.innerText = match.serviceIdx === 0
+            ? "It's your turn! Head to the counter."
+            : `Called up (slot ${match.serviceIdx + 1}) — get ready!`;
+        btnLeave.classList.add("hidden");
+        renderCountdown();
+        return;
+    }
+
+    if (match.location === "GRACE") {
+        myCurrentState = "GRACE";
+        ticketBox.classList.add("grace-state");
+        aheadCountText.innerText = "-";
+        etaTimeText.innerText = "--";
+        myStatusText.innerText = "You missed your ping. Rejoin before time runs out.";
+        activeExpiresAt = match.token.grace_expires_at;
+        btnRejoin.classList.remove("hidden");
+        btnLeave.innerText = "Dismiss";
+        btnLeave.classList.remove("hidden");
+        renderCountdown();
+        return;
+    }
+
+    const queues = Array.isArray(data.queues) ? data.queues : [];
+    let ahead = match.token.pos;
+    for (let t = 0; t < match.token.tier; t++) {
+        ahead += (queues[t] || []).length;
+    }
+    aheadCountText.innerText = `${ahead}`;
+    etaTimeText.innerText = formatEta(match.token.lower_eta, match.token.upper_eta);
+    btnLeave.innerText = "Leave Queue";
+    btnLeave.classList.remove("hidden");
+
+    if (match.token.renege_status === "PENDING") {
+        myCurrentState = "PENDING";
+        ticketBox.classList.add("action-needed");
+        myStatusText.innerText = "Your turn is close! Confirm you're ready.";
+        activeExpiresAt = match.token.pending_expires_at;
+        btnReady.classList.remove("hidden");
+    } else if (match.token.renege_status === "READY") {
+        myCurrentState = "READY";
+        myStatusText.innerText = "Confirmed! Waiting for an open service slot.";
+    } else {
+        myCurrentState = "WAITING";
+        myStatusText.innerText = "Waiting in queue...";
+    }
+
+    renderCountdown();
+}
+
 joinForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (btnJoin.disabled) return;
 
-    const name = inputName.value.trim();
-    const payload = name ? { user_name: name } : {};
+    const name = inputName.value.trim() || "Guest";
+    const tier = parseInt(inputTier.value, 10);
 
     btnJoin.disabled = true;
-    waitingForNewToken = true;
+    showError(joinError, "");
 
     try {
         const res = await fetch(`${API_BASE}/create-token`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ user_name: name, tier })
         });
 
-        const data = await res.json();
-
-        // Works both if /create-token returns the token object OR returns null
-        if (data && data.id) {
-            waitingForNewToken = false;
-            showTicketScreen(data);
-        } else if (waitingForNewToken && latestTokens.length > 0) {
-            waitingForNewToken = false;
-            showTicketScreen(latestTokens[latestTokens.length - 1]);
+        if (!res.ok) {
+            showError(joinError, await readError(res, "Failed to join queue."));
+            return;
         }
 
-        onQueueUpdate(latestTokens);
+        const data = await res.json();
+        saveToken(data);
+        showTicketScreen(data);
+        if (latestData) onQueueUpdate(latestData);
         joinForm.reset();
+        inputTier.value = "2";
     } catch (err) {
-        waitingForNewToken = false;
         console.error("Failed to join queue:", err);
+        showError(joinError, "Could not reach server.");
     } finally {
-        btnJoin.disabled = false;
+        btnJoin.disabled = latestData ? !latestData.running : false;
     }
 });
 
-
-// 4. LEAVE QUEUE
-btnLeave.addEventListener("click", async () => {
-    if (myTokenId === null) return;
+btnReady.addEventListener("click", async () => {
+    if (!myToken || btnReady.disabled) return;
+    btnReady.disabled = true;
+    showError(ticketError, "");
 
     try {
-        await fetch(`${API_BASE}/cancel-token/${myTokenId}`, {
+        const res = await fetch(`${API_BASE}/set-ready/${myToken.id}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tier: myToken.tier })
+        });
+
+        if (!res.ok) {
+            showError(ticketError, await readError(res, "Could not confirm ready."));
+        }
+    } catch (err) {
+        console.error("Failed to confirm ready:", err);
+        showError(ticketError, "Could not reach server.");
+    } finally {
+        btnReady.disabled = false;
+    }
+});
+
+btnRejoin.addEventListener("click", async () => {
+    if (!myToken || btnRejoin.disabled) return;
+    btnRejoin.disabled = true;
+    showError(ticketError, "");
+
+    try {
+        const res = await fetch(`${API_BASE}/rejoin/${myToken.id}`, {
             method: "POST"
         });
+
+        if (!res.ok) {
+            showError(ticketError, await readError(res, "Could not rejoin queue."));
+            return;
+        }
+
+        const updated = await res.json();
+        saveToken(updated);
     } catch (err) {
-        console.error("Failed to leave queue:", err);
+        console.error("Failed to rejoin:", err);
+        showError(ticketError, "Could not reach server.");
+    } finally {
+        btnRejoin.disabled = false;
+    }
+});
+
+btnLeave.addEventListener("click", async () => {
+    if (!myToken) {
+        resetToJoinScreen();
+        return;
     }
 
-    myTokenId = null;
-    ticketBox.classList.remove("your-turn");
-    ticketView.classList.add("hidden");
-    joinView.classList.remove("hidden");
+    if (myCurrentState === "WAITING" || myCurrentState === "PENDING" || myCurrentState === "READY") {
+        btnLeave.disabled = true;
+        try {
+            const res = await fetch(`${API_BASE}/cancel-token/${myToken.id}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tier: myToken.tier })
+            });
+            if (!res.ok) {
+                showError(ticketError, await readError(res, "Could not leave queue."));
+                return;
+            }
+        } catch (err) {
+            console.error("Failed to leave queue:", err);
+            showError(ticketError, "Could not reach server.");
+            return;
+        } finally {
+            btnLeave.disabled = false;
+        }
+    }
+
+    resetToJoinScreen();
 });
