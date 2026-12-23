@@ -174,6 +174,7 @@ class TokenManager:
             if(q0_token != None and self.current_wrr < self.wrr_ratio):
                 promote_q0_token(q0_token)
                 self.current_wrr += 1
+                self.accepted_notifs -= 1
                 promoted = True
                 continue
 
@@ -182,6 +183,7 @@ class TokenManager:
             if(incoming_token != None):
                 self.queues[incoming_token.queue_tier].cancel(incoming_token.id)
                 self.service_queue.append(incoming_token)
+                self.accepted_notifs -= 1
                 promoted = True
 
                 # Reset WRR
@@ -192,14 +194,13 @@ class TokenManager:
             elif(q0_token != None):
                 promote_q0_token(q0_token)
                 self.current_wrr = 1
+                self.accepted_notifs -= 1
                 promoted = True
             else:
                 break
 
         if (not promoted):
             return None
-        else:
-            self.accepted_notifs -= 1
 
         for indx, token in enumerate(self.service_queue):
             self.service_pos_update(token, indx)
