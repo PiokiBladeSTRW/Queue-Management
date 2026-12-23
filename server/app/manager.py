@@ -446,6 +446,9 @@ class TokenManager:
         token.renege_status = "READY"
 
         self.accepted_notifs += 1
+        self.promote_to_service()
+        self.update_eta_tokens()
+        self.queue_changed.emit()
     
     # -- DANGER (USE WITH CAUTION) --
     def clear_history(self):
