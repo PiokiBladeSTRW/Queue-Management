@@ -65,8 +65,6 @@ class TokenManager:
     def leave(self):
         self.pending_timeout_scan()
         self.grace_timeout_scan()
-        self.eta_update()
-        self.update_eta_tokens()
         self.renege_notif_broadcast()
         
         with self.lock:
@@ -75,9 +73,11 @@ class TokenManager:
             
             leaving_token = self.service_queue.pop(0)
             db.change_status(leaving_token.id, "Served")
+            self.eta_update(leaving_token, int(time.time()))
 
             self.promote_to_service()
             self.queue_changed.emit()
+        self.update_eta_tokens()
 
     def in_service_status(self, token: Token):
         token.status = "In Service"
