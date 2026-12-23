@@ -36,15 +36,30 @@ class TokenManager:
 
     def start_queue(self):
         self.status = 1
-        for i in range(self.tier_count):
-            q = Queue()
-            self.queues.append(q)
+        self.queues = [Queue() for _ in range(self.tier_count)]
+        self.service_queue: list[Token] = []
+        self.grace_queue: list[Token] = []
+        self.current_wrr = 0
+        self.accepted_notifs = 0
         self.last_rate_check = int(time.time())
         self.getQueueFromDB()
+        self.renege_notif_broadcast()
+        self.update_eta_tokens()
+        self.queue_changed.emit()
 
     def stop_queue(self):
         self.status = 0
         self.clearQueue()
+        self.queue_changed.emit()
+
+    def clearQueue(self):
+        for q in self.queues:
+            q.clearQueue()
+        self.queues = []
+        self.service_queue = []
+        self.grace_queue = []
+        self.current_wrr = 0
+        self.accepted_notifs = 0
 
     def getQueueFromDB(self):
         receiving_tokens = db.get_receiving_token()
@@ -72,13 +87,6 @@ class TokenManager:
             token = Token(user_name)
             pos = self.queues[tier].join(token)
             token.join(tier, pos, token_id, disp_id, issued_at)
-
-    def clearQueue(self):
-        for i in range(self.tier_count):
-            self.queues[i].clearQueue()
-        self.queues = []
-        self.service_queue = []
-        self.grace_queue = []
 
     # -- SERVICE QUEUE --
     def leave(self):
