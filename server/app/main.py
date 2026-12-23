@@ -20,7 +20,9 @@ class TierRequest(BaseModel):
 class WebsocketConnection:
     def __init__(self):
         self.active_connections: list[WebSocket] = []
-
+        self.token_sockets: dict[int, WebSocket] = {}
+        
+        manager.token_notified.callback = self.send_ready_prompt
         manager.queue_changed.callback = self.update_queue
 
     async def connect(self, ws: WebSocket):
