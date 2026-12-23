@@ -12,8 +12,8 @@ class TokenManager:
     def __init__(self, db_name =None, tier_count=3):
         self.tier_count = tier_count
         self.queues: list[Queue] = []
-        self.service_queue = []
-        self.grace_queue = []
+        self.service_queue: list[Token] = []
+        self.grace_queue: list[Token] = []
         self.queue_changed = Signal()
 
         self.wrr_ratio = 3
