@@ -56,6 +56,9 @@ class TokenManager:
 
     # -- SERVICE QUEUE --
     def leave(self):
+        self.pending_timeout_scan()
+        self.grace_timeout_scan()
+        
         with self.lock:
             if not self.service_queue:
                 raise IndexError("Invalid Request! Queue is Empty!")
@@ -195,6 +198,9 @@ class TokenManager:
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
+        self.pending_timeout_scan()
+        self.grace_timeout_scan()
+
         with self.lock:
             pos = self.queues[queue_tier].join( token )
             token.join(queue_tier, pos, *db.add_token(token.user_name, queue_tier))
