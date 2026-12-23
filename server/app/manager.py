@@ -119,8 +119,8 @@ class TokenManager:
     def pending_timeout_scan(self):
         now = int(time.time())
 
-        cancel_ids : list[int] = []
         for tier in range(self.tier_count):
+            cancel_ids : list[int] = []
             for token in self.queues[tier].queue:
 
                 if(token.renege_status == None):
@@ -133,7 +133,7 @@ class TokenManager:
                         token.grace_time = now
 
             for id in cancel_ids:
-                self.queues[tier].cancel(token.id)
+                self.queues[tier].cancel(id)
 
     def grace_timeout_scan(self):
         now = int(time.time())
