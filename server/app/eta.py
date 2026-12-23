@@ -33,7 +33,7 @@ class ETA_Handler:
         return self.jitter
 
     def preem_time_calc(self, arrival_rate:int):
-        return arrival_rate * self.s_hat
+        return min(arrival_rate * self.s_hat, 0.85)
 
     def base_wait_calc(self, customers_ahead:int):
         return 0.5*self.s_hat + (customers_ahead * self.s_hat)
