@@ -153,12 +153,24 @@ class TokenManager:
     def promote_to_service(self):
         promoted = False
 
+        def promote_q0_token(q0_token: Token):
+            self.queues[0].cancel(q0_token.id)
+
+            if(self.service_queue[0].queue_tier == 0):
+
+                if(self.service_queue[1].queue_tier == 0):
+                    self.service_queue.append(q0_token)
+                else:
+                    self.service_queue.insert(1, q0_token)
+
+            else:
+                self.service_queue.insert(0, q0_token)
+
         while (len(self.service_queue) < 3):
             q0_token = self.first_ready_token(0)
 
             if(q0_token != None and self.current_wrr < self.wrr_ratio):
-                self.queues[0].cancel(q0_token.id)
-                self.service_queue.insert(0, q0_token)
+                promote_q0_token(q0_token)
                 self.current_wrr += 1
                 promoted = True
                 continue
@@ -176,8 +188,7 @@ class TokenManager:
 
             # WRR hit but rest queue empty
             elif(q0_token != None):
-                self.queues[0].cancel(q0_token.id)
-                self.service_queue.insert(0, q0_token)
+                promote_q0_token(q0_token)
                 self.current_wrr = 1
                 promoted = True
             else:
