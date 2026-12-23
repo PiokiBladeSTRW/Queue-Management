@@ -1,4 +1,4 @@
-class ETA:
+class ETA_Handler:
     def __init__(self):
         self.s_hat : int = None
         self.jitter: int = 0
