@@ -12,6 +12,7 @@ class TokenManager:
         self.tier_count = tier_count
         self.queues: list[Queue] = []
         self.service_queue = []
+        self.grace_queue = []
         self.queue_changed = Signal()
 
         self.wrr_ratio = 3
@@ -19,6 +20,8 @@ class TokenManager:
         self.deadlines = [10, 40]
         self.accepted_notifs = 0
         self.max_renege_notifs = 5
+        self.pending_timeout = 180
+        self.grace_timeout = 300
 
         self.lock = threading.Lock()
 
