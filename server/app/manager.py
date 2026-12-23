@@ -294,7 +294,7 @@ class TokenManager:
                 or (eff_tier == best_eff_tier and token.issued_at < best_token.issued_at)
             ):
                 best_token = token
-                best_tier = eff_tier
+                best_eff_tier = eff_tier
 
         return best_token
 
