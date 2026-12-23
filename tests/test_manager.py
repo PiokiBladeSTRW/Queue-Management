@@ -261,6 +261,23 @@ def test_wrr_ratio_half(manager):
 
     assert manager.service_queue == [tokens[4], tokens[5], tokens[6]]
 
+def test_wrr_with_empty_queue(manager):
+
+    tokens = [Token("Guest") for i in range(5)]
+    for t in tokens:
+        manager.join(tokens,0)
+
+    assert manager.current_wrr == 3
+    assert manager.service_queue == [tokens[0], tokens[1], tokens[2]]
+
+    manager.leave()
+    assert manager.current_wrr == 1
+    assert manager.service_queue == [tokens[1], tokens[2], tokens[3]]
+
+    manager.leave()
+    assert manager.current_wrr == 2
+    assert manager.service_queue == [tokens[2], tokens[3], tokens[4]]
+
 def test_tie_break(manager):
     for i in range(3):
         token = Token("Guest")
