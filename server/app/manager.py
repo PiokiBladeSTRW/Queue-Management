@@ -111,7 +111,7 @@ class TokenManager:
             self.current_wrr = 0
 
 
-    def send_notifs(self):
+    def renege_notif_broadcast(self):
         if(self.accepted_notifs >= self.max_renege_notifs):
             return None
 
@@ -123,30 +123,35 @@ class TokenManager:
         def eff_priority_key(token:Token):
             return (self.eff_priority(token, now), token.issued_at)
 
-        remaining = notif_count - len(tokens_notified)
-        while( len(tokens_notified) < remaining ):
-            candidates = [
+        while( len(tokens_notified) < notif_count):
+            raw_candidates = [
                 que.queue[pos]
                 for que in self.queues
                 if pos < que.get_length()
             ]
 
-            if (not candidates):
+            candidates = [
+                token 
+                for token in raw_candidates
+                if token.renege_status == "NULL"]
+
+            if(not raw_candidates):
                 break
+            elif(not candidates):
+                continue
 
             candidates.sort(key=eff_priority_key)
 
-            for token in candidates[:notif_count]:
+            remaining = notif_count - len(tokens_notified)
+            for token in candidates[:remaining]:
                 tokens_notified.append(token)
 
-
             pos += 1
-            
-
-            
 
 
-
+        for token in tokens_notified:
+            token.renege_status = "PENDING"
+            # SEND NOTIFICATION TO PER TOKEN SOMEHOW
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
