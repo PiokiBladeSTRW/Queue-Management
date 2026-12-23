@@ -103,8 +103,9 @@ class TokenManager:
             self.eta_update(leaving_token, int(time.time()))
 
             self.promote_to_service()
-            self.queue_changed.emit()
+            
         self.update_eta_tokens()
+        self.queue_changed.emit()
 
     def in_service_status(self, token: Token):
         token.status = "In Service"
