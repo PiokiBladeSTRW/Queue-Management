@@ -35,6 +35,11 @@ class WebsocketConnection:
     def disconnect(self, ws: WebSocket):
         if ws in self.active_connections:
             self.active_connections.remove(ws)
+
+        for t_id, socket in list(self.token_sockets.items()):
+            if socket is ws:
+                del self.token_sockets[t_id]
+                
         print("Websocket Disconnected")
 
     # Register Token
