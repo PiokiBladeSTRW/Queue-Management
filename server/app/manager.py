@@ -192,6 +192,7 @@ class TokenManager:
             if(not raw_candidates):
                 break
             elif(not candidates):
+                pos += 1
                 continue
 
             candidates.sort(key=eff_priority_key)
