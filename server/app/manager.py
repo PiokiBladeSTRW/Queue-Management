@@ -25,7 +25,7 @@ class TokenManager:
         self.grace_timeout = 300
 
         self.ETA= ETA_Handler()
-        self.cached_arrival_rate: int = None
+        self.cached_arrival_rate: float = None
         self.last_rate_check:int = None
         self.priority_count:int = 0
 
@@ -209,8 +209,17 @@ class TokenManager:
     # -- ETA --
     def arrival_rate_calc(self):
         now = int(time.time())
+        dt = (now - self.last_rate_check)
 
-        current_rate = self.priority_count / (now - self.last_rate_check)
+        if(dt < 120):
+            if(self.cached_arrival_rate == None and dt>0):
+                self.cached_arrival_rate = self.priority_count / dt
+            else:
+                self.cached_arrival_rate = 0
+                
+            return None
+
+        current_rate = self.priority_count / dt
 
         if(self.cached_arrival_rate == None):
             self.cached_arrival_rate = current_rate
