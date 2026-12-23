@@ -67,6 +67,7 @@ class TokenManager:
         self.grace_timeout_scan()
         self.eta_update()
         self.update_eta_tokens()
+        self.renege_notif_broadcast()
         
         with self.lock:
             if not self.service_queue:
