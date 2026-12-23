@@ -158,9 +158,9 @@ class TokenManager:
         def promote_q0_token(q0_token: Token):
             self.queues[0].cancel(q0_token.id)
 
-            if(len(self.service_queue) == 1 and self.service_queue[0].queue_tier == 0):
+            if(len(self.service_queue) >= 1 and self.service_queue[0].queue_tier == 0):
 
-                if(len(self.service_queue) == 2 and self.service_queue[1].queue_tier == 0):
+                if(len(self.service_queue) >= 2 and self.service_queue[1].queue_tier == 0):
                     self.service_queue.append(q0_token)
                 else:
                     self.service_queue.insert(1, q0_token)
@@ -297,6 +297,7 @@ class TokenManager:
     def join(self, token: Token, queue_tier: int):
         self.pending_timeout_scan()
         self.grace_timeout_scan()
+        self.renege_notif_broadcast()
         if(queue_tier < self.tier_count-1):
             self.priority_count += 1
 
@@ -328,6 +329,7 @@ class TokenManager:
         pos = self.queues[1].join(chosen_token)
         chosen_token.pos = pos
 
+        self.renege_notif_broadcast()
         self.queue_changed.emit()
 
     def eff_priority(self, token: Token, now:int):
@@ -376,6 +378,7 @@ class TokenManager:
         self.queues[queue_tier].cancel(id)       
         db.change_status(id, "Cancelled")
 
+        self.renege_notif_broadcast()
         self.queue_changed.emit()        
 
             
