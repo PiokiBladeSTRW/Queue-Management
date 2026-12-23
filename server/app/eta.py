@@ -2,19 +2,21 @@ class ETA:
     def __init__(self):
         self.s_hat : int = None
         self.jitter: int = None
-        self.sensitivity: float = 0.2
+        self.sens: float = 0.2
 
-    def s_hat_calc(self):
-        pass
+    def s_hat_calc(self, s_act:int):
+        self.s_hat = self.sens * s_act + (1 - self.sens) * self.s_hat
+        return self.s_hat
 
-    def jitter_calc(self):
-        pass
+    def jitter_calc(self, s_act:int):
+        self.jitter = self.sens* abs(s_act - self.s_hat) + (1-self.sens) * self.jitter
+        return self.jitter
 
-    def preem_time(self):
-        pass
+    def preem_time_calc(self, arrival_rate:int):
+        return arrival_rate * self.s_hat
 
-    def base_wait(self):
-        pass
+    def base_wait_calc(self, customers_ahead:int):
+        return 0.5*self.s_hat + (customers_ahead * self.s_hat)
 
-    def buffer_wait(self):
-        pass
+    def buffer_wait_calc(self, base_wait: int, customers_ahead:int, preem_time:int):
+        return (base_wait + (customers_ahead+1)**(1/2)*self.jitter) / (1 - preem_time)
