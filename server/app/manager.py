@@ -470,7 +470,7 @@ class TokenManager:
         }
 
     # -- TOKEN MODIFICATION --
-    def set_token_ready(self, id:int, queuer_tier:int, confirm_code: str, force:bool = False):
+    def set_token_ready(self, id:int, queuer_tier:int, confirm_code: str|None, force:bool = False):
         token: Token = self.queues[queuer_tier].get_token(id)
 
         if(not force and (token.confirm_code == None or token.confirm_code != confirm_code)):

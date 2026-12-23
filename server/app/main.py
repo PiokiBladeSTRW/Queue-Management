@@ -153,10 +153,10 @@ async def cancel_token(id: int, request: TierRequest = TierRequest()):
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
     
 @apiApp.post("/admin/force-ready/{id}")
-async def ready_token(id: int, request: ReadyRequest):
+async def ready_token(id: int, request: TierRequest = TierRequest()):
     handlePausedQueue()
     try:
-        manager.set_token_ready(id, request.tier, request.confirm_code, force=True)
+        manager.set_token_ready(id, request.tier, None, force=True)
         return {"ready_id": id}
       
     except (IndexError, ValueError) as e:
