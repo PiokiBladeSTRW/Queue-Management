@@ -237,6 +237,13 @@ class TokenManager:
         return self.queues[queue_tier].view()
 
 
+    # -- TOKEN MODIFICATION --
+    def set_token_ready(self, id:int, queuer_tier:int):
+        token: Token = self.queues[queuer_tier].get_token(id)
+        token.renege_status = "READY"
+
+        self.accepted_notifs += 1
+    
     # -- DANGER (USE WITH CAUTION) --
     def clear_history(self):
         #self.clearQueue()
