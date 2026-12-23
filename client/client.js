@@ -2,6 +2,7 @@ const API_BASE = window.location.origin;
 const WS_PROTOCOL = window.location.protocol === "https:" ? "wss:" : "ws:";
 const WS_URL = `${WS_PROTOCOL}//${window.location.host}/ws`;
 const STORAGE_KEY = "vq_my_token";
+const DEFAULT_TITLE = document.title;
 
 const joinView = document.getElementById("join-view");
 const ticketView = document.getElementById("ticket-view");
@@ -30,6 +31,7 @@ let myToken = loadSavedToken();
 let latestData = null;
 let myCurrentState = null;
 let activeExpiresAt = null;
+let myConfirmCode = null;
 
 function loadSavedToken() {
     try {
@@ -46,6 +48,17 @@ function saveToken(token) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(myToken));
     } else {
         localStorage.removeItem(STORAGE_KEY);
+    }
+}
+
+function clearPrompt() {
+    myConfirmCode = null;
+    document.title = DEFAULT_TITLE;
+}
+
+function registerMyToken() {
+    if (myToken && socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: "REGISTER", token_id: myToken.id }));
     }
 }
 
@@ -126,6 +139,7 @@ function connectWebsocket() {
 
     socket.onopen = () => {
         console.log("Client WebSocket Connected");
+        registerMyToken();
     };
 
     socket.onclose = () => {
@@ -141,6 +155,19 @@ function connectWebsocket() {
         if (msg.type === "QUEUE_UPDATE") {
             latestData = msg.data;
             onQueueUpdate(latestData);
+        } else if (msg.type === "READY_PROMPT") {
+            if (!msg.data || !myToken || msg.data.token_id !== myToken.id) return;
+            myConfirmCode = msg.data.confirm_code;
+            document.title = "(!) Confirm Ready | Virtual Queue";
+            if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("Virtual Queue", {
+                    body: `${msg.data.disp_id}: Tap Ready to confirm your spot.`
+                });
+            }
+            if (!btnReady.classList.contains("hidden")) {
+                btnReady.disabled = false;
+                btnReady.innerText = "I'm Ready — Confirm";
+            }
         }
     };
 }
@@ -158,12 +185,19 @@ function showTicketScreen(token) {
     showError(joinError, "");
     showError(ticketError, "");
 
+    ticketBox.className = "ticket-box";
+    btnReady.classList.add("hidden");
+    btnRejoin.classList.add("hidden");
+    btnLeave.innerText = "Leave Queue";
+    btnLeave.classList.remove("hidden");
+
     joinView.classList.add("hidden");
     ticketView.classList.remove("hidden");
 }
 
 function resetToJoinScreen() {
     saveToken(null);
+    clearPrompt();
     myCurrentState = null;
     activeExpiresAt = null;
     ticketBox.className = "ticket-box";
@@ -193,6 +227,7 @@ function onQueueUpdate(data) {
     activeExpiresAt = null;
 
     if (!match) {
+        clearPrompt();
         myCurrentState = "DONE";
         aheadCountText.innerText = "-";
         etaTimeText.innerText = "--";
@@ -211,6 +246,7 @@ function onQueueUpdate(data) {
     clientGreeting.innerText = `Hello, ${match.token.name}!`;
 
     if (match.location === "SERVICE") {
+        clearPrompt();
         myCurrentState = "IN_SERVICE";
         ticketBox.classList.add("your-turn");
         aheadCountText.innerText = `${match.serviceIdx}`;
@@ -224,6 +260,7 @@ function onQueueUpdate(data) {
     }
 
     if (match.location === "GRACE") {
+        clearPrompt();
         myCurrentState = "GRACE";
         ticketBox.classList.add("grace-state");
         aheadCountText.innerText = "-";
@@ -253,10 +290,14 @@ function onQueueUpdate(data) {
         myStatusText.innerText = "Your turn is close! Confirm you're ready.";
         activeExpiresAt = match.token.pending_expires_at;
         btnReady.classList.remove("hidden");
+        btnReady.disabled = !myConfirmCode;
+        btnReady.innerText = myConfirmCode ? "I'm Ready — Confirm" : "Receiving prompt...";
     } else if (match.token.renege_status === "READY") {
+        clearPrompt();
         myCurrentState = "READY";
         myStatusText.innerText = "Confirmed! Waiting for an open service slot.";
     } else {
+        clearPrompt();
         myCurrentState = "WAITING";
         myStatusText.innerText = "Waiting in queue...";
     }
@@ -270,6 +311,14 @@ joinForm.addEventListener("submit", async (e) => {
 
     const name = inputName.value.trim() || "Guest";
     const tier = 2;
+
+    if ("Notification" in window && Notification.permission === "default") {
+        try {
+            Notification.requestPermission().catch(() => {});
+        } catch {
+            // ignore on browsers that disallow Notification prompts over HTTP
+        }
+    }
 
     btnJoin.disabled = true;
     showError(joinError, "");
@@ -287,9 +336,24 @@ joinForm.addEventListener("submit", async (e) => {
         }
 
         const data = await res.json();
+        clearPrompt();
         saveToken(data);
+        registerMyToken();
         showTicketScreen(data);
-        if (latestData) onQueueUpdate(latestData);
+
+        if (latestData && findMyToken(latestData)) {
+            onQueueUpdate(latestData);
+        } else if (data.renege_status === "PENDING") {
+            myCurrentState = "PENDING";
+            ticketBox.className = "ticket-box action-needed";
+            myStatusText.innerText = "Your turn is close! Confirm you're ready.";
+            activeExpiresAt = data.pending_expires_at || null;
+            btnReady.classList.remove("hidden");
+            btnReady.disabled = !myConfirmCode;
+            btnReady.innerText = myConfirmCode ? "I'm Ready — Confirm" : "Receiving prompt...";
+            renderCountdown();
+        }
+
         joinForm.reset();
     } catch (err) {
         console.error("Failed to join queue:", err);
@@ -300,7 +364,7 @@ joinForm.addEventListener("submit", async (e) => {
 });
 
 btnReady.addEventListener("click", async () => {
-    if (!myToken || btnReady.disabled) return;
+    if (!myToken || !myConfirmCode || btnReady.disabled) return;
     btnReady.disabled = true;
     showError(ticketError, "");
 
@@ -308,17 +372,20 @@ btnReady.addEventListener("click", async () => {
         const res = await fetch(`${API_BASE}/set-ready/${myToken.id}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ tier: myToken.tier })
+            body: JSON.stringify({ tier: myToken.tier, confirm_code: myConfirmCode })
         });
 
         if (!res.ok) {
             showError(ticketError, await readError(res, "Could not confirm ready."));
+            return;
         }
+
+        clearPrompt();
     } catch (err) {
         console.error("Failed to confirm ready:", err);
         showError(ticketError, "Could not reach server.");
     } finally {
-        btnReady.disabled = false;
+        btnReady.disabled = !myConfirmCode;
     }
 });
 
