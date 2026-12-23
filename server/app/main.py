@@ -95,6 +95,7 @@ async def create_token(request: CreateTokenRequest = CreateTokenRequest()):
     handlePausedQueue()
     token = Token(request.user_name)
     manager.join(token, request.tier)
+    return manager._token_dict(token)
 
 @apiApp.post("/exit-token")
 async def leave_token():
@@ -127,7 +128,7 @@ async def ready_token(id: int, request: TierRequest = TierRequest()):
 async def ready_token(id: int):
     handlePausedQueue()
     try:
-        manager.rejoin_from_grace(id)
+        return manager._token_dict(manager.rejoin_from_grace(id))
       
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))  
