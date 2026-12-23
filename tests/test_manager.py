@@ -194,3 +194,68 @@ def test_autopromote(manager):
     assert manager.get_length(0) == 1
     assert manager.get_length(1) == 1
     assert manager.get_length(2) == 1
+
+def test_wrr_ratio_full(manager):
+    for i in range(3):
+        token = Token("Guest")
+        manager.join(token, 1)
+
+    tokens: list[Token] = []
+
+    for i in range(4):
+        token =  Token("Guest")
+        tokens.append(token)
+        manager.join(token, 0)
+
+    token = Token("Guest")
+    tokens.append(token)
+    manager.join(token, 1)
+
+    assert len(manager.service_queue) == 3
+    assert manager.get_length(0) == 3
+    assert manager.get_length(1) == 1
+
+    for i in range(3):
+        manager.leave()
+
+    assert manager.service_queue == [tokens[0], tokens[1], tokens[2]]
+
+    for i in range(2):
+        manager.leave()
+
+    assert manager.service_queue == [tokens[2], tokens[4], tokens[3]]
+
+def test_wrr_ratio_half(manager):
+    for i in range(3):
+        token = Token("Guest")
+        manager.join(token, 1)
+
+    tokens: list[Token] = []
+
+    for i in range(2):
+        token =  Token("Guest")
+        tokens.append(token)
+        manager.join(token, 0)
+
+    token = Token("Guest")
+    tokens.append(token)
+    manager.join(token, 1)
+
+    for i in range(3):
+        manager.leave()
+
+    assert manager.service_queue == [tokens[0], tokens[1], tokens[2]]
+
+    token = Token("Guest")
+    tokens.append(token)
+    manager.join(token, 1)
+
+    for i in range(3):
+        token = Token("Guest")
+        tokens.append(token)
+        manager.join(token, 0)
+
+    for i in range(3):
+        manager.leave()
+
+    assert manager.service_queue == [tokens[4], tokens[5], tokens[6]]
