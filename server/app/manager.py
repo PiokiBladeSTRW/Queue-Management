@@ -78,6 +78,7 @@ class TokenManager:
             self.queues[i].clearQueue()
         self.queues = []
         self.service_queue = []
+        self.grace_queue = []
 
     # -- SERVICE QUEUE --
     def leave(self):
