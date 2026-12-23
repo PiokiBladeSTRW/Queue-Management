@@ -18,16 +18,16 @@
             color: #263b3b;
         }
 
-        /* Header */
-
         header {
             background: #087f80;
             color: white;
-            padding: 22px 35px;
+            padding: 20px 35px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 2px 10px rgba(8, 127, 128, 0.15);
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         header h1 {
@@ -44,6 +44,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .ws-badge {
@@ -70,6 +71,19 @@
             animation: pulseDot 2s infinite;
         }
 
+        .btn-toggle {
+            background: #34d399;
+            color: #064e3b;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .btn-toggle.running {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         .admin-label {
             background: #ffffff25;
             padding: 9px 15px;
@@ -77,16 +91,19 @@
             font-size: 14px;
         }
 
-        /* Main content */
-
         main {
             max-width: 1450px;
-            margin: 30px auto;
+            margin: 26px auto;
             padding: 0 22px;
         }
 
         .welcome {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .welcome h2 {
@@ -95,11 +112,23 @@
 
         .welcome p {
             color: #718080;
-            margin-top: 7px;
+            margin-top: 5px;
             font-size: 14px;
         }
 
-        /* Workspace wrapper (left QR space + shifted stats & dashboard) */
+        .status-pill {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-pill.running {
+            background: #dcfce7;
+            color: #166534;
+        }
 
         .workspace {
             display: flex;
@@ -108,13 +137,13 @@
         }
 
         .qr-space {
-            width: 270px;
+            width: 260px;
             flex-shrink: 0;
         }
 
         .qr-panel {
             background: white;
-            padding: 23px;
+            padding: 22px;
             border-radius: 10px;
             border: 1px solid #e0eaea;
             box-shadow: 0 2px 8px rgba(38, 59, 59, 0.04);
@@ -122,10 +151,10 @@
         }
 
         .qr-box {
-            width: 210px;
-            height: 210px;
-            margin: 0 auto 16px;
-            padding: 12px;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 14px;
+            padding: 10px;
             background: #f8fbfb;
             border: 2px dashed #cbe0e0;
             border-radius: 10px;
@@ -142,7 +171,7 @@
         }
 
         .qr-title {
-            font-size: 17px;
+            font-size: 16px;
             font-weight: bold;
             color: #087f80;
             margin-bottom: 6px;
@@ -154,76 +183,95 @@
             word-break: break-all;
         }
 
+        .qr-tip {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #b45309;
+            background: #fef3c7;
+            padding: 7px 9px;
+            border-radius: 6px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
         .right-content {
             flex: 1;
             min-width: 0;
         }
 
-        /* Statistics */
-
         .stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 18px;
-            margin-bottom: 25px;
+            margin-bottom: 12px;
         }
 
         .stat-card {
             background: white;
-            padding: 22px;
+            padding: 20px;
             border-radius: 10px;
             border: 1px solid #e0eaea;
             box-shadow: 0 2px 8px rgba(38, 59, 59, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(38, 59, 59, 0.07);
         }
 
         .stat-card p {
             color: #718080;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .stat-card h2 {
             color: #087f80;
-            font-size: 30px;
-            margin-top: 12px;
+            font-size: 28px;
+            margin-top: 10px;
             font-variant-numeric: tabular-nums;
         }
 
-        /* Dashboard layout */
+        .metrics-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: white;
+            border: 1px solid #e0eaea;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #4f6666;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metrics-strip strong {
+            color: #087f80;
+        }
 
         .dashboard {
             display: grid;
-            grid-template-columns: 1fr 1.5fr;
+            grid-template-columns: 1fr 1.65fr;
             gap: 20px;
         }
 
         .panel {
             background: white;
-            padding: 23px;
+            padding: 22px;
             border-radius: 10px;
             border: 1px solid #e0eaea;
             box-shadow: 0 2px 8px rgba(38, 59, 59, 0.04);
         }
 
         .panel h3 {
-            font-size: 18px;
-            margin-bottom: 20px;
+            font-size: 17px;
+            margin-bottom: 14px;
         }
-
-        /* Current token */
 
         .current {
             text-align: center;
             background: #e8f5f3;
             border: 1px solid #d2ece8;
             border-radius: 10px;
-            padding: 25px 15px;
-            margin-bottom: 20px;
+            padding: 22px 15px;
+            margin-bottom: 12px;
             transition: background 0.25s ease;
         }
 
@@ -238,9 +286,9 @@
         }
 
         .current h1 {
-            font-size: 43px;
+            font-size: 40px;
             color: #087f80;
-            margin: 12px 0;
+            margin: 10px 0;
             font-variant-numeric: tabular-nums;
         }
 
@@ -249,27 +297,51 @@
             color: #4f6666;
         }
 
-        /* Buttons */
+        .slots-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .slot-card {
+            background: #f8fbfb;
+            border: 1px dashed #cbdada;
+            border-radius: 7px;
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 11px;
+            color: #899999;
+        }
+
+        .slot-card.filled {
+            background: #e8f5f3;
+            border-style: solid;
+            border-color: #99d5cf;
+            color: #263b3b;
+        }
+
+        .slot-card strong {
+            display: block;
+            font-size: 13px;
+            color: #087f80;
+            margin-top: 3px;
+        }
 
         .buttons {
             display: flex;
             gap: 9px;
-            margin-top: 15px;
+            margin-top: 10px;
         }
 
         button {
             border: none;
-            padding: 12px 10px;
+            padding: 11px 10px;
             border-radius: 6px;
             font-size: 13px;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-        }
-
-        button:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(8, 127, 128, 0.18);
+            transition: opacity 0.15s ease, transform 0.12s ease;
         }
 
         button:active:not(:disabled) {
@@ -277,7 +349,7 @@
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: 0.55;
             cursor: not-allowed;
         }
 
@@ -287,22 +359,64 @@
             flex: 2;
         }
 
-        .next:hover:not(:disabled) {
-            background: #066a6b;
-        }
-
         .skip {
             background: #fff0dd;
             color: #a96812;
             flex: 1;
         }
 
-        .skip:hover:not(:disabled) {
-            background: #ffe5c4;
-            box-shadow: 0 4px 10px rgba(169, 104, 18, 0.14);
+        .btn-mini {
+            padding: 5px 8px;
+            font-size: 11px;
+            border-radius: 5px;
+            margin-right: 4px;
         }
 
-        /* Queue table */
+        .btn-mini-ready {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-mini-cancel {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-mini-rejoin {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .queue-header h3 {
+            margin-bottom: 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: #f3f7f7;
+            color: #4f6666;
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .tab-btn.active {
+            background: #087f80;
+            color: white;
+        }
 
         .table-wrapper {
             overflow-x: auto;
@@ -312,18 +426,14 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
-            min-width: 400px;
+            min-width: 520px;
         }
 
         th {
             text-align: left;
-            padding: 12px 8px;
+            padding: 10px 7px;
             color: #718080;
             border-bottom: 1px solid #e4eeee;
-        }
-
-        tbody tr {
-            transition: background 0.15s ease;
         }
 
         tbody tr:hover {
@@ -331,12 +441,13 @@
         }
 
         tbody tr.row-enter {
-            animation: rowEnter 0.28s ease-out;
+            animation: rowEnter 0.25s ease-out;
         }
 
         td {
-            padding: 15px 8px;
+            padding: 11px 7px;
             border-bottom: 1px solid #edf1f1;
+            vertical-align: middle;
         }
 
         .token {
@@ -344,34 +455,49 @@
             font-weight: bold;
         }
 
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-q0 { background: #fee2e2; color: #991b1b; }
+        .badge-q1 { background: #e0f2fe; color: #075985; }
+        .badge-q2 { background: #f1f5f9; color: #475569; }
+        .badge-null { background: #f1f5f9; color: #64748b; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-ready { background: #dcfce7; color: #166534; }
+        .badge-grace { background: #fee2e2; color: #b91c1c; }
+
         .empty-row td {
             text-align: center;
             color: #899999;
-            padding: 28px 8px;
+            padding: 22px 8px;
         }
 
-        /* Add token section */
+        .grace-section {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #e5eeee;
+        }
 
         .add-token {
             border-top: 1px solid #e5eeee;
-            margin-top: 22px;
-            padding-top: 20px;
-        }
-
-        .add-token h3 {
-            margin-bottom: 14px;
+            margin-top: 20px;
+            padding-top: 18px;
         }
 
         input, select {
             width: 100%;
-            padding: 11px;
-            margin-bottom: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
             border: 1px solid #cbdada;
             border-radius: 6px;
             font-size: 13px;
             background: white;
             outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         input:focus, select:focus {
@@ -385,20 +511,12 @@
             width: 100%;
         }
 
-        .generate:hover:not(:disabled) {
-            background: #066a6b;
-        }
-
-        /* Footer */
-
         footer {
             text-align: center;
-            padding: 25px;
+            padding: 24px;
             color: #899999;
             font-size: 12px;
         }
-
-        /* Animations */
 
         @keyframes pulseDot {
             0%, 100% { opacity: 1; transform: scale(1); }
@@ -406,14 +524,8 @@
         }
 
         @keyframes rowEnter {
-            from {
-                opacity: 0;
-                transform: translateY(6px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes servingPop {
@@ -437,18 +549,18 @@
                 <span class="ws-dot"></span>
                 <span id="ws-text">Connecting...</span>
             </div>
-            <div class="admin-label">
-                Admin Dashboard
-            </div>
+            <button id="btn-toggle-queue" class="btn-toggle" type="button">Start Queue</button>
+            <div class="admin-label">Admin Dashboard</div>
         </div>
     </header>
 
-
     <main>
-
         <div class="welcome">
-            <h2>Welcome, Admin!</h2>
-            <p>Manage your service counter and monitor the current queue.</p>
+            <div>
+                <h2>Welcome, Admin!</h2>
+                <p>Manage your service counter, priority tiers, reneging grace queue, and live ETAs.</p>
+            </div>
+            <span id="queue-status-pill" class="status-pill">Stopped</span>
         </div>
 
         <div class="workspace">
@@ -460,128 +572,125 @@
                     </div>
                     <p class="qr-title">Scan to Join</p>
                     <p id="qr-url" class="qr-url"></p>
+                    <p id="qr-tip" class="qr-tip hidden">
+                        Open admin via your LAN IP so phones on Wi-Fi can reach this QR.
+                    </p>
                 </div>
             </aside>
 
             <div class="right-content">
 
-                <!-- Queue statistics -->
-
                 <section class="stats">
-
                     <div class="stat-card">
                         <p>Currently Waiting</p>
                         <h2 id="waiting-count">0</h2>
                     </div>
 
                     <div class="stat-card">
-                        <p>Currently Serving</p>
-                        <h2>01</h2>
+                        <p>Service Slots</p>
+                        <h2 id="serving-count">0 / 3</h2>
                     </div>
 
                     <div class="stat-card">
-                        <p>Completed Today</p>
-                        <h2>28</h2>
+                        <p>In Grace Queue</p>
+                        <h2 id="grace-count">0</h2>
                     </div>
-
                 </section>
 
+                <div class="metrics-strip">
+                    <span>Avg Service (ŝ): <strong id="metric-shat">--</strong></span>
+                    <span>Jitter (V): <strong id="metric-jitter">0</strong></span>
+                    <span>High-Priority λ: <strong id="metric-lambda">0/s</strong></span>
+                    <span>WRR: <strong id="metric-wrr">0 / 3</strong></span>
+                    <span>Accepted Notifs: <strong id="metric-notifs">0 / 5</strong></span>
+                </div>
 
                 <section class="dashboard">
 
-
-                    <!-- Service counter -->
-
                     <div class="panel">
-
                         <h3>Service Counter</h3>
 
                         <div id="current-box" class="current">
-
-                            <p>CURRENTLY SERVING</p>
-
+                            <p>ACTIVE SLOT (0)</p>
                             <h1 id="current-token">--</h1>
-
                             <span id="customer-name">Waiting for next...</span>
-
                         </div>
 
+                        <div id="service-slots" class="slots-row"></div>
 
                         <div class="buttons">
-
-                            <button id="btn-next" class="next">
-                                Call Next
-                            </button>
-
-                            <button id="btn-skip" class="skip">
-                                Skip
-                            </button>
-
+                            <button id="btn-next" class="next" type="button">Serve Next</button>
+                            <button id="btn-skip" class="skip" type="button" disabled title="No backend route for skipping an In Service token yet">Skip</button>
                         </div>
-
-
-                        <!-- Manual token generation -->
 
                         <div class="add-token">
-
                             <h3>Generate New Token</h3>
-
                             <form id="add-token-form">
-
-                                <input id="input-name"
-                                       type="text"
-                                       placeholder="Customer name">
-
-                                <button id="btn-generate" class="generate" type="submit">
-                                    Generate Token
-                                </button>
-
+                                <input id="input-name" type="text" placeholder="Customer name (optional)">
+                                <select id="input-tier">
+                                    <option value="0">Q0 — Priority</option>
+                                    <option value="1">Q1 — Express</option>
+                                    <option value="2" selected>Q2 — Standard</option>
+                                </select>
+                                <button id="btn-generate" class="generate" type="submit">Generate Token</button>
                             </form>
-
                         </div>
-
                     </div>
 
-
-                    <!-- Waiting queue -->
-
                     <div class="panel">
-
-                        <h3>Waiting Queue</h3>
-
-                        <div class="table-wrapper">
-
-                            <table>
-
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Display ID</th>
-                                        <th>User Name</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody id="queue-table-body">
-
-                                </tbody>
-
-                            </table>
-
+                        <div class="queue-header">
+                            <h3>Waiting Queue</h3>
+                            <div class="tabs">
+                                <button class="tab-btn active" data-tier="all" type="button">All</button>
+                                <button class="tab-btn" data-tier="0" type="button">Q0</button>
+                                <button class="tab-btn" data-tier="1" type="button">Q1</button>
+                                <button class="tab-btn" data-tier="2" type="button">Q2</button>
+                            </div>
                         </div>
 
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Token</th>
+                                        <th>Name</th>
+                                        <th>Tier</th>
+                                        <th>Renege</th>
+                                        <th>ETA</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="queue-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="grace-section">
+                            <h3>Grace Queue</h3>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Token</th>
+                                            <th>Name</th>
+                                            <th>Orig. Tier</th>
+                                            <th>Expires In</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="grace-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
 
                 </section>
 
             </div>
-
         </div>
-
     </main>
 
-
     <footer>
-        SmartQueue | Digital Queue Token System
+        OptiQueue | Digital Queue Token System
     </footer>
 
     <script src="admin.js"></script>
