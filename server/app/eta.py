@@ -1,10 +1,14 @@
 class ETA:
     def __init__(self):
         self.s_hat : int = None
-        self.jitter: int = None
+        self.jitter: int = 0
         self.sens: float = 0.2
 
     def s_hat_calc(self, s_act:int):
+        if(not self.s_hat):
+            self.s_hat = s_act
+            return self.s_hat
+
         self.s_hat = self.sens * s_act + (1 - self.sens) * self.s_hat
         return self.s_hat
 
