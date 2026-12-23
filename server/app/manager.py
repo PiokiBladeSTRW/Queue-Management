@@ -408,13 +408,35 @@ class TokenManager:
     def view(self, queue_tier:int):            
         return self.queues[queue_tier].view()
 
+    def _token_dict(self, t: Token):
+        return {
+            "id": t.id,
+            "disp_id": t.display_id,
+            "name": t.user_name,
+            "tier": t.queue_tier,
+            "pos": t.pos,
+            "status": t.status,
+            "renege_status": t.renege_status,
+            "pending_expires_at": (t.prompt_time + self.pending_timeout) if t.renege_status == "PENDING" else None,
+            "grace_expires_at": (t.grace_time + self.grace_timeout) if t.renege_status == "GRACE" else None,
+            "lower_eta": round(t.lower_eta) if t.lower_eta is not None else None,
+            "upper_eta": round(t.upper_eta) if t.upper_eta is not None else None,
+        }
+
     def view_all(self):
-        queues = {}
-
-        for i in range(self.tier_count):
-            queues[i] = self.view(i)
-
-        return queues
+        return {
+            "running": bool(self.status),
+            "wrr_ratio": self.wrr_ratio,
+            "current_wrr": self.current_wrr,
+            "accepted_notifs": self.accepted_notifs,
+            "max_renege_notifs": self.max_renege_notifs,
+            "s_hat": round(self.ETA.s_hat, 1) if self.ETA.s_hat is not None else None,
+            "jitter": round(self.ETA.jitter, 1),
+            "arrival_rate": round(self.cached_arrival_rate or 0.0, 4),
+            "service_queue": [self._token_dict(t) for t in self.service_queue],
+            "grace_queue": [self._token_dict(t) for t in self.grace_queue],
+            "queues": [[self._token_dict(t) for t in q.queue] for q in self.queues],
+        }
 
     # -- TOKEN MODIFICATION --
     def set_token_ready(self, id:int, queuer_tier:int):
