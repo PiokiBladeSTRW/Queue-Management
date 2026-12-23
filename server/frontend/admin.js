@@ -70,6 +70,9 @@ setInterval(updateCountdowns, 1000);
 async function readError(res, fallback) {
     try {
         const body = await res.json();
+        if (Array.isArray(body.detail)) {
+            return body.detail.map(e => `${e.loc?.slice(-1)[0] || "field"}: ${e.msg}`).join(", ");
+        }
         return body.detail || fallback;
     } catch {
         return fallback;
@@ -301,7 +304,7 @@ tableBody.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
     const { action, id, tier } = btn.dataset;
-    const endpoint = action === "ready" ? `/set-ready/${id}` : `/cancel-token/${id}`;
+    const endpoint = action === "ready" ? `/admin/force-ready/${id}` : `/cancel-token/${id}`;
 
     btn.disabled = true;
     try {
