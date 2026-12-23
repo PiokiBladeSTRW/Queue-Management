@@ -19,7 +19,7 @@ class Token:
         self.lower_eta = None
         self.upper_eta = None
 
-        self.ready_code: str = None
+        self.confim_code: str = None
         
     def join(self, queue_tier:int, position: int, main_id: int, display_id: int, issued_at:int):
         self.queue_tier= queue_tier

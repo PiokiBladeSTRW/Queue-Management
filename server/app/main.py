@@ -15,7 +15,7 @@ class CreateTokenRequest(BaseModel):
 
 class ReadyRequest(BaseModel):
     tier: int = 2
-    ready_code: str
+    confim_code: str
 
 class TierRequest(BaseModel):
     tier: int = 2
@@ -156,7 +156,7 @@ async def cancel_token(id: int, request: TierRequest = TierRequest()):
 async def ready_token(id: int, request: ReadyRequest):
     handlePausedQueue()
     try:
-        manager.set_token_ready(id, request.tier, request.ready_code)
+        manager.set_token_ready(id, request.tier, request.confim_code)
         return {"ready_id": id}
       
     except (IndexError, ValueError) as e:

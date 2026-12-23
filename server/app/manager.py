@@ -263,12 +263,12 @@ class TokenManager:
         for token in tokens_notified:
             token.prompt_time = now
             token.renege_status = "PENDING"
-            token.ready_code = secrets.token_hex(3)
+            token.confim_code = secrets.token_hex(3)
             self.token_notified.emit({
                 "token_id": token.id,
                 "disp_id": token.display_id,
                 "tier": token.queue_tier,
-                "confirm_code": token.ready_code,
+                "confirm_code": token.confim_code,
                 "pending_expires_at": token.prompt_time + self.pending_timeout
             })
 
@@ -278,14 +278,14 @@ class TokenManager:
                 if (
                     token.id == token_id
                     and token.renege_status == "PENDING"
-                    and token.ready_code
+                    and token.confim_code
                     and token.prompt_time is not None
                 ):
                     return {
                         "token_id": token.id,
                         "disp_id": token.display_id,
                         "tier": token.queue_tier,
-                        "confirm_code": token.ready_code,
+                        "confirm_code": token.confim_code,
                         "pending_expires_at": token.prompt_time + self.pending_timeout
                     }
         return None
@@ -470,14 +470,14 @@ class TokenManager:
         }
 
     # -- TOKEN MODIFICATION --
-    def set_token_ready(self, id:int, queuer_tier:int, ready_code: str):
+    def set_token_ready(self, id:int, queuer_tier:int, confim_code: str):
         token: Token = self.queues[queuer_tier].get_token(id)
 
-        if(token.ready_code == None or token.ready_code != ready_code):
+        if(token.confim_code == None or token.confim_code != confim_code):
             raise ValueError("Invalid Confirmation Code")
 
         token.renege_status = "READY"
-        token.ready_code = None
+        token.confim_code = None
         self.accepted_notifs += 1
 
         self.promote_to_service()
