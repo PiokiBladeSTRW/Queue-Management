@@ -13,10 +13,7 @@ class ETA_Handler:
         self.jitter_calc(s_act)
         self.s_hat_calc(s_act)
     
-    def eta_calc(self, s_act: int, arrival_rate:int, customers_ahead: int):
-        self.s_hat_calc(s_act)
-        self.jitter_calc(s_act)
-
+    def eta_calc(self, arrival_rate:int, customers_ahead: int):
         r = self.preem_time_calc(arrival_rate)
         lower = self.base_wait_calc(customers_ahead)
         upper = self.buffer_wait_calc(lower, customers_ahead, r)

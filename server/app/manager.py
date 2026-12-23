@@ -211,7 +211,7 @@ class TokenManager:
         s_act = served_at - served_token.called_at
         self.ETA.update(s_act)
         self.arrival_rate_calc()
-        
+
     def arrival_rate_calc(self):
         now = int(time.time())
         dt = (now - self.last_rate_check)
@@ -234,14 +234,13 @@ class TokenManager:
         self.priority_count = 0
         self.last_rate_check = now
 
-    def eta_calc(self, served_token:Token, served_at: int, checking_token: Token):
-        s_actual = served_at - served_token.called_at
+    def eta_calc(self, checking_token: Token):
         rate = 0.0  if checking_token.queue_tier == 0  else self.arrival_rate_calc()
         ahead = checking_token.pos
         for tier in range(checking_token.queue_tier):
             ahead += self.get_length(tier)
 
-        return self.ETA.eta_calc(s_actual,rate, ahead)
+        return self.ETA.eta_calc(rate, ahead)
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
