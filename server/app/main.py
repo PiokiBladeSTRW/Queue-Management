@@ -39,7 +39,7 @@ class WebsocketConnection:
         for t_id, socket in list(self.token_sockets.items()):
             if socket is ws:
                 del self.token_sockets[t_id]
-                
+
         print("Websocket Disconnected")
 
     # Register Token
@@ -95,7 +95,13 @@ async def ws_endpoint(websocket: WebSocket):
 
     try:
         while True:
-            await websocket.receive_text()
+            msg = await websocket.receive_json()
+            if(msg.get("type") == "REGISTER" and msg.get("token_id") != None):
+                t_id = int(msg["token_id"])
+                ws_conn.register_token(t_id, websocket)
+                pending = manager.get_pending_prompt(t_id)
+                if pending:
+                    await ws_conn.send_ready_prompt(pending)
 
     except:
         ws_conn.disconnect(websocket)

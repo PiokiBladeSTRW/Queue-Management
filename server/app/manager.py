@@ -263,7 +263,32 @@ class TokenManager:
         for token in tokens_notified:
             token.prompt_time = now
             token.renege_status = "PENDING"
-            # SEND NOTIFICATION TO PER TOKEN SOMEHOW
+            token.ready_code = secrets.token_hex(3)
+            self.token_notified.emit({
+                "token_id": token.id,
+                "disp_id": token.display_id,
+                "tier": token.queue_tier,
+                "confirm_code": token.ready_code,
+                "pending_expires_at": token.prompt_time + self.pending_timeout
+            })
+
+    def get_pending_prompt(self, token_id: int):
+        for q in self.queues:
+            for token in q.queue:
+                if (
+                    token.id == token_id
+                    and token.renege_status == "PENDING"
+                    and token.ready_code
+                    and token.prompt_time is not None
+                ):
+                    return {
+                        "token_id": token.id,
+                        "disp_id": token.display_id,
+                        "tier": token.queue_tier,
+                        "confirm_code": token.ready_code,
+                        "pending_expires_at": token.prompt_time + self.pending_timeout
+                    }
+        return None
 
     # -- ETA --
     def eta_update(self, served_token: Token, served_at:int):
