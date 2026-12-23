@@ -114,7 +114,7 @@ async def cancel_token(id: int, request: TierRequest = TierRequest()):
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-@apiApp.pos("/set-ready/{id}")
+@apiApp.post("/set-ready/{id}")
 async def ready_token(id: int, request: TierRequest = TierRequest()):
     handlePausedQueue()
     try:
