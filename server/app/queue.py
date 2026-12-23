@@ -95,7 +95,10 @@ class Queue:
             queue_dict= {
                 "id": self.queue[i].id,
                 "disp_id": self.queue[i].display_id,
-                "name": self.queue[i].user_name
+                "name": self.queue[i].user_name,
+                "queue_tier": self.queue[i].queue_tier,
+                "lower_eta": self.queue[i].lower_eta,
+                "upper_eta": self.queue[i].upper_eta
             }
             queue_data.append(queue_dict)
             
