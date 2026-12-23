@@ -396,6 +396,13 @@ class TokenManager:
     def view(self, queue_tier:int):            
         return self.queues[queue_tier].view()
 
+    def view_all(self):
+        queues = {}
+
+        for i in range(self.tier_count):
+            queues[i] = self.view(i)
+
+        return queues
 
     # -- TOKEN MODIFICATION --
     def set_token_ready(self, id:int, queuer_tier:int):

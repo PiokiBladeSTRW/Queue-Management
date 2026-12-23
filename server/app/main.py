@@ -38,8 +38,8 @@ class WebsocketConnection:
     # Connected to Signal in manager, to send update to clients
     async def update_queue(self):
         payload = {
-             "type": "QUEUE_UPDATE",
-            "data": manager.view()
+            "type": "QUEUE_UPDATE",
+            "data": manager.view_all()
         }
 
         for conn in self.active_connections:
