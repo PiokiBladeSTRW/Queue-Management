@@ -4,6 +4,16 @@ class ETA:
         self.jitter: int = 0
         self.sens: float = 0.2
 
+    def eta_calc(self, s_act: int, arrival_rate:int, customers_ahead: int):
+        self.s_hat_calc(s_act)
+        self.jitter_calc(s_act)
+
+        r = self.preem_time_calc(arrival_rate)
+        lower = self.base_wait_calc(customers_ahead)
+        upper = self.buffer_wait_calc(lower, customers_ahead, r)
+
+        return (lower, upper)
+
     def s_hat_calc(self, s_act:int):
         if(not self.s_hat):
             self.s_hat = s_act
