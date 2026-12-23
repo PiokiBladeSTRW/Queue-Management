@@ -342,7 +342,9 @@ class TokenManager:
         chosen_token.pos = pos
 
         self.renege_notif_broadcast()
+        self.promote_to_service()
         self.queue_changed.emit()
+        return chosen_token
 
     def eff_priority(self, token: Token, now:int):
         waited_time = now - token.issued_at
