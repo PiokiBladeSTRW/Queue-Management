@@ -2,7 +2,7 @@ from server.app.token_model import Token
 from server.app.eta import ETA_Handler
 import server.app.database as db
 
-import time, threading
+import time, threading, secrets
 from server.app.signal import Signal
 from server.app.queue import Queue
 
@@ -15,6 +15,7 @@ class TokenManager:
         self.service_queue: list[Token] = []
         self.grace_queue: list[Token] = []
         self.queue_changed = Signal()
+        self.token_notified = Signal()
 
         self.wrr_ratio = 3
         self.current_wrr = 0
