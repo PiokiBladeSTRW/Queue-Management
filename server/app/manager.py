@@ -23,7 +23,7 @@ class TokenManager:
         self.pending_timeout = 180
         self.grace_timeout = 300
 
-        self.cached_preem_rate: int = None
+        self.cached_arrival_rate: int = None
         self.last_rate_check:int = None
         self.priority_count:int = 0
 
@@ -203,6 +203,20 @@ class TokenManager:
             token.prompt_time = now
             token.renege_status = "PENDING"
             # SEND NOTIFICATION TO PER TOKEN SOMEHOW
+
+    # -- ETA --
+    def arrival_rate_calc(self):
+        now = int(time.time())
+
+        current_rate = self.priority_count / (now - self.last_rate_check)
+
+        if(self.cached_arrival_rate == None):
+            self.cached_arrival_rate = current_rate
+        else:
+            self.cached_arrival_rate = 0.7* current_rate + 0.3 * self.cached_arrival_rate
+
+        self.priority_count = 0
+        self.last_rate_check = now
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
