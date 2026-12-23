@@ -470,10 +470,10 @@ class TokenManager:
         }
 
     # -- TOKEN MODIFICATION --
-    def set_token_ready(self, id:int, queuer_tier:int, confirm_code: str):
+    def set_token_ready(self, id:int, queuer_tier:int, confirm_code: str, force:bool = False):
         token: Token = self.queues[queuer_tier].get_token(id)
 
-        if(token.confirm_code == None or token.confirm_code != confirm_code):
+        if(not force and (token.confirm_code == None or token.confirm_code != confirm_code)):
             raise ValueError("Invalid Confirmation Code")
 
         token.renege_status = "READY"
