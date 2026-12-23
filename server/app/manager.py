@@ -222,6 +222,8 @@ class TokenManager:
     def join(self, token: Token, queue_tier: int):
         self.pending_timeout_scan()
         self.grace_timeout_scan()
+        if(queue_tier < self.tier_count-1):
+            self.priority_count += 1
 
         with self.lock:
             pos = self.queues[queue_tier].join( token )
