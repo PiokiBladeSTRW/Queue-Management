@@ -321,7 +321,8 @@ class TokenManager:
         self.grace_queue.remove(chosen_token)
         chosen_token.grace_time = None
         chosen_token.status = "Waiting"
-        chosen_token.reneging_status = "READY"
+        chosen_token.renege_status = "READY"
+        chosen_token.queue_tier = 1
 
         pos = self.queues[1].join(chosen_token)
         chosen_token.pos = pos
