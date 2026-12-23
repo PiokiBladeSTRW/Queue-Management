@@ -166,6 +166,8 @@ class TokenManager:
 
         if (not promoted):
             return None
+        else:
+            self.accepted_notifs -= 1
 
         for indx, token in enumerate(self.service_queue):
             self.service_pos_update(token, indx)
