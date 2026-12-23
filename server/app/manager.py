@@ -100,25 +100,33 @@ class TokenManager:
     def pending_timeout_scan(self):
         now = int(time.time())
 
-        for tier in self.queue_tier:
+        cancel_ids : list[int] = []
+        for tier in range(self.tier_count):
             for token in self.queues[tier].queue:
 
                 if(token.renege_status == None):
                     break
 
                 if(token.renege_status == "PENDING"):
-                    if(token.prompt_time - now > self.pending_timeout):
-                        self.queues[tier].cancel(token.id)
+                    if(now - token.prompt_time > self.pending_timeout):
+                        cancel_ids.append(token.id)
                         self.grace_queue.append(token)
+
+            for id in cancel_ids:
+                self.queues[tier].cancel(token.id)
 
     def grace_timeout_scan(self):
         now = int(time.time())
 
+        removal_tokens: list[Token] = []
         for token in self.grace_queue:
-            if(token.grace_time - now > self.grace_timeout):
-                self.grace_queue.remove(token)
+            if(now - token.grace_time > self.grace_timeout):
+                removal_tokens.append(token)
             else:
                 break
+
+        for token in removal_tokens:
+            self.grace_queue.remove(token)
 
 
     def promote_to_service(self):
