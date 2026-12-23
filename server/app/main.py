@@ -123,6 +123,15 @@ async def ready_token(id: int, request: TierRequest = TierRequest()):
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))  
 
+@apiApp.post("/rejoin/{id}")
+async def ready_token(id: int):
+    handlePausedQueue()
+    try:
+        manager.rejoin_from_grace(id)
+      
+    except (IndexError, ValueError) as e:
+        raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))  
+
 
 
 # -- GET REQUESTS --

@@ -306,6 +306,27 @@ class TokenManager:
             self.queue_changed.emit()
             return pos
 
+    def rejoin_from_grace(self, id:int):
+        chosen_token= None
+
+        for token in self.grace_queue:
+            if(token.id == id):
+                chosen_token = token
+                break
+
+        if(chosen_token == None):
+            raise ValueError("Invalid Request! No user of such ID")
+
+        self.grace_queue.remove(chosen_token)
+        chosen_token.grace_time = None
+        chosen_token.status = "Waiting"
+        chosen_token.reneging_status = "READY"
+
+        pos = self.queues[1].join(chosen_token)
+        chosen_token.pos = pos
+
+        self.queue_changed.emit()
+
     def eff_priority(self, token: Token, now:int):
         waited_time = now - token.issued_at
         eff_tier = token.queue_tier
