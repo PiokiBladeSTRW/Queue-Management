@@ -123,6 +123,7 @@ class TokenManager:
         for token in self.grace_queue:
             if(now - token.grace_time > self.grace_timeout):
                 removal_tokens.append(token)
+                db.change_status(token.id, "Reneged")
             else:
                 break
 
