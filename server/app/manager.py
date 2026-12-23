@@ -255,7 +255,7 @@ class TokenManager:
                 (token.lower_eta, token.upper_eta) = self.eta_calc(token)
 
     def eta_calc(self, checking_token: Token):
-        rate = 0.0  if checking_token.queue_tier == 0  else self.cached_arrival_rate
+        rate = 0.0  if (checking_token.queue_tier == 0 or self.cached_arrival_rate == None)  else self.cached_arrival_rate
         ahead = checking_token.pos
         for tier in range(checking_token.queue_tier):
             ahead += self.get_length(tier)
