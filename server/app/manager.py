@@ -102,7 +102,7 @@ class TokenManager:
         for tier in self.queue_tier:
             for token in self.queues[tier].queue:
 
-                if(token.renege_status == "NULL"):
+                if(token.renege_status == None):
                     break
 
                 if(token.renege_status == "PENDING"):
@@ -187,7 +187,7 @@ class TokenManager:
             candidates = [
                 token 
                 for token in raw_candidates
-                if token.renege_status == "NULL"]
+                if token.renege_status == None]
 
             if(not raw_candidates):
                 break
