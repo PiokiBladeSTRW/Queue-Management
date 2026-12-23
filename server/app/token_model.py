@@ -16,8 +16,8 @@ class Token:
         self.prompt_time :int = None
         self.grace_time: int = None
 
-        self.lower_eta
-        self.upper_eta
+        self.lower_eta = None
+        self.upper_eta = None
 
         
     def join(self, queue_tier:int, position: int, main_id: int, display_id: int, issued_at:int):
