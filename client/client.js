@@ -11,7 +11,6 @@ const ticketError = document.getElementById("ticket-error");
 
 const joinForm = document.getElementById("join-form");
 const inputName = document.getElementById("input-name");
-const inputTier = document.getElementById("input-tier");
 const btnJoin = document.getElementById("btn-join");
 const btnReady = document.getElementById("btn-ready");
 const btnRejoin = document.getElementById("btn-rejoin");
@@ -270,7 +269,7 @@ joinForm.addEventListener("submit", async (e) => {
     if (btnJoin.disabled) return;
 
     const name = inputName.value.trim() || "Guest";
-    const tier = parseInt(inputTier.value, 10);
+    const tier = 2;
 
     btnJoin.disabled = true;
     showError(joinError, "");
@@ -292,7 +291,6 @@ joinForm.addEventListener("submit", async (e) => {
         showTicketScreen(data);
         if (latestData) onQueueUpdate(latestData);
         joinForm.reset();
-        inputTier.value = "2";
     } catch (err) {
         console.error("Failed to join queue:", err);
         showError(joinError, "Could not reach server.");

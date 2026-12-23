@@ -268,20 +268,13 @@
 
         <section id="join-view" class="card">
             <h2>Join the Queue</h2>
-            <p class="subtext">Enter your name and priority tier to get a token.</p>
+            <p class="subtext">Enter your name to get a token.</p>
 
             <div id="join-error" class="error-msg hidden"></div>
 
             <form id="join-form">
                 <label for="input-name">Name</label>
                 <input id="input-name" type="text" placeholder="Your name (defaults to Guest)">
-
-                <label for="input-tier">Tier</label>
-                <select id="input-tier">
-                    <option value="0">Q0 — Priority</option>
-                    <option value="1">Q1 — Express</option>
-                    <option value="2" selected>Q2 — Standard</option>
-                </select>
 
                 <button id="btn-join" class="btn-join" type="submit">Get Token</button>
             </form>
