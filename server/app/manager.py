@@ -156,9 +156,9 @@ class TokenManager:
         def promote_q0_token(q0_token: Token):
             self.queues[0].cancel(q0_token.id)
 
-            if(self.service_queue[0].queue_tier == 0):
+            if(len(self.service_queue) == 1 and self.service_queue[0].queue_tier == 0):
 
-                if(self.service_queue[1].queue_tier == 0):
+                if(len(self.service_queue) == 2 and self.service_queue[1].queue_tier == 0):
                     self.service_queue.append(q0_token)
                 else:
                     self.service_queue.insert(1, q0_token)
