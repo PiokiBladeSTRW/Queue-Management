@@ -207,6 +207,11 @@ class TokenManager:
             # SEND NOTIFICATION TO PER TOKEN SOMEHOW
 
     # -- ETA --
+    def eta_update(self, served_token: Token, served_at:int):
+        s_act = served_at - served_token.called_at
+        self.ETA.update(s_act)
+        self.arrival_rate_calc()
+        
     def arrival_rate_calc(self):
         now = int(time.time())
         dt = (now - self.last_rate_check)

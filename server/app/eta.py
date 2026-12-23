@@ -4,6 +4,15 @@ class ETA_Handler:
         self.jitter: int = 0
         self.sens: float = 0.2
 
+
+    def update(self, s_act:int):
+        if(self.s_hat == None):
+            self.s_hat = s_act
+            return
+
+        self.jitter_calc(s_act)
+        self.s_hat_calc(s_act)
+    
     def eta_calc(self, s_act: int, arrival_rate:int, customers_ahead: int):
         self.s_hat_calc(s_act)
         self.jitter_calc(s_act)
