@@ -81,6 +81,20 @@ class TokenManager:
 
         return None
 
+    def pending_timeout_scan(self):
+        now = int(time.time())
+
+        for tier in self.queue_tier:
+            for token in self.queues[tier].queue:
+
+                if(token.renege_status == "NULL"):
+                    break
+
+                if(token.renege_status == "PENDING"):
+                    if(token.prompt_time - now > self.pending_timeout):
+                        self.queues[tier].cancel(token.id)
+
+
     def promote_to_service(self):
         promoted = False
 
