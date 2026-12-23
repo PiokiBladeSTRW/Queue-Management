@@ -100,3 +100,16 @@ class Queue:
             queue_data.append(queue_dict)
             
         return queue_data
+
+    def get_token(self, id: int):
+        pos = -1
+        
+        for elem in range(self.get_length()):
+            if(self.queue[elem].id == id):
+                pos = elem
+                break
+
+        if(pos == -1):
+            raise ValueError("Invalid Request! No user of such ID")
+
+        return self.queue[pos]
