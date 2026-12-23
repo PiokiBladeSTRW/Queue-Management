@@ -181,3 +181,16 @@ def test_multi_tier_concurrent_join(manager):
         assert manager.get_length(tier) == 32
         assert [tier+1]+[t.id for t in actual_queue] == expected_ids
         assert [t.pos for t in actual_queue] == list(range(len(actual_queue)))
+
+def test_autopromote(manager):
+    tokens: list[Token] = []
+
+    for i in range(8,2):
+        token = Token("Guest")
+        tokens.append(token)
+        manager.join(token, i%3)
+
+    assert manager.service_queue == [tokens[2], tokens[1], tokens[0]]
+    assert manager.get_length(0) == 1
+    assert manager.get_length(1) == 1
+    assert manager.get_length(2) == 1
