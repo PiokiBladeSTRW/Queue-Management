@@ -307,6 +307,8 @@ class TokenManager:
         self.pending_timeout_scan()
         self.grace_timeout_scan()
         self.renege_notif_broadcast()
+        self.update_eta_tokens()
+        
         if(queue_tier < self.tier_count-1):
             self.priority_count += 1
 
