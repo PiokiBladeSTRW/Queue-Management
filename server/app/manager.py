@@ -47,13 +47,31 @@ class TokenManager:
         self.clearQueue()
 
     def getQueueFromDB(self):
-        receiving_token = db.get_receiving_token()
-        tokens_in_queue = db.get_waiting_tokens()
+        receiving_tokens = db.get_receiving_token()
+        waiting_tokens = db.get_waiting_tokens()
 
         # stored_token -> (id, disp_id, user_name, queue_tier, isued_at)
-        for stored_token in (receiving_token + tokens_in_queue):
-            token = Token(stored_token[2])
-            token.join(stored_token[3], self.join(token, stored_token[3]), stored_token[0], stored_token[1], stored_token[4])
+        for row in receiving_tokens:
+            token_id, disp_id, user_name, tier, issued_at = row
+            if(tier <=0 or tier <self.tier_count):
+                continue
+
+            token = Token(user_name)
+            pos = len(self.service_queue)
+            token.join(tier, pos, token_id, disp_id, issued_at)
+            token.status = "In Service"
+            token.renege_status = "READY"
+            self.service_queue.append(token)
+
+
+        for row in waiting_tokens:
+            token_id, disp_id, user_name, tier, issued_at = row
+            if(tier <=0 or tier <self.tier_count):
+                continue
+
+            token = Token(user_name)
+            pos = self.queues[tier].join(token)
+            token.join(tier, pos, token_id, disp_id, issued_at)
 
     def clearQueue(self):
         for i in range(self.tier_count):
