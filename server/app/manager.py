@@ -65,6 +65,8 @@ class TokenManager:
     def leave(self):
         self.pending_timeout_scan()
         self.grace_timeout_scan()
+        self.eta_update()
+        self.update_eta_tokens()
         
         with self.lock:
             if not self.service_queue:
@@ -231,6 +233,11 @@ class TokenManager:
 
         self.priority_count = 0
         self.last_rate_check = now
+
+    def update_eta_tokens(self):
+        for tier in range(self.tier_count):
+            for token in self.queues[tier].queue:
+                (token.lower_eta, token.upper_eta) = self.eta_calc(token)
 
     def eta_calc(self, checking_token: Token):
         rate = 0.0  if checking_token.queue_tier == 0  else self.cached_arrival_rate
