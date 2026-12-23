@@ -216,7 +216,7 @@ class TokenManager:
                 self.cached_arrival_rate = self.priority_count / dt
             else:
                 self.cached_arrival_rate = 0
-                
+
             return None
 
         current_rate = self.priority_count / dt
@@ -231,11 +231,12 @@ class TokenManager:
 
     def eta_calc(self, served_token:Token, served_at: int, checking_token: Token):
         s_actual = served_at - served_token.called_at
-        self.arrival_rate_calc()
+        rate = 0.0  if checking_token.queue_tier == 0  else self.arrival_rate_calc()
+        ahead = checking_token.pos
+        for tier in range(checking_token.queue_tier):
+            ahead += self.get_length(tier)
 
-        estimated_time = self.ETA.eta_calc(s_actual, self.cached_arrival_rate, checking_token.pos)
-
-        return estimated_time
+        return self.ETA.eta_calc(s_actual,rate, ahead)
 
     # -- QUEUES MODIFICATION --
     def join(self, token: Token, queue_tier: int):
