@@ -1,4 +1,5 @@
 import pytest
+import time
 from server.app.manager import TokenManager
 from server.app.token_model import Token
 from concurrent.futures import ThreadPoolExecutor
@@ -259,3 +260,24 @@ def test_wrr_ratio_half(manager):
         manager.leave()
 
     assert manager.service_queue == [tokens[4], tokens[5], tokens[6]]
+
+def test_tie_break(manager):
+    for i in range(3):
+        token = Token("Guest")
+        manager.join(token)
+
+    t1 = Token("Guest")
+    t2 = Token("Guest")
+
+    now = int(time.time())
+
+    t1.issued_at = now
+    t2.issued_at = now - (manager.deadlines[1]*60) - 20
+    manager.join(t1, 1)
+    manager.join(t2, 2)
+
+    manager.leave()
+
+    assert manager.get_length(1) == 1
+    assert manager.get_length(2) == 0
+    assert manager.service_queue[-1] == t2
