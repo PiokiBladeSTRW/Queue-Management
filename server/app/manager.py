@@ -470,11 +470,16 @@ class TokenManager:
         }
 
     # -- TOKEN MODIFICATION --
-    def set_token_ready(self, id:int, queuer_tier:int):
+    def set_token_ready(self, id:int, queuer_tier:int, ready_code: str):
         token: Token = self.queues[queuer_tier].get_token(id)
-        token.renege_status = "READY"
 
+        if(token.ready_code == None or token.ready_code != ready_code):
+            raise ValueError("Invalid Confirmation Code")
+
+        token.renege_status = "READY"
+        token.ready_code = None
         self.accepted_notifs += 1
+        
         self.promote_to_service()
         self.update_eta_tokens()
         self.queue_changed.emit()
