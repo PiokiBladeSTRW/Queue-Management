@@ -13,6 +13,10 @@ class CreateTokenRequest(BaseModel):
     user_name: str = "Guest"
     tier: int = 2
 
+class ReadyRequest(BaseModel):
+    tier: int = 2
+    ready_code: str
+
 class TierRequest(BaseModel):
     tier: int = 2
 
@@ -149,10 +153,11 @@ async def cancel_token(id: int, request: TierRequest = TierRequest()):
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 @apiApp.post("/set-ready/{id}")
-async def ready_token(id: int, request: TierRequest = TierRequest()):
+async def ready_token(id: int, request: ReadyRequest):
     handlePausedQueue()
     try:
-        manager.set_token_ready(id, request.tier)
+        manager.set_token_ready(id, request.tier, request.ready_code)
+        return {"ready_id": id}
       
     except (IndexError, ValueError) as e:
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=str(e))  
