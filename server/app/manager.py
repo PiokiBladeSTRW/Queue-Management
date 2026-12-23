@@ -94,6 +94,15 @@ class TokenManager:
                     if(token.prompt_time - now > self.pending_timeout):
                         self.queues[tier].cancel(token.id)
 
+    def grace_timeout_scan(self):
+        now = int(time.time())
+
+        for token in self.grace_queue:
+            if(token.grace_time - now > self.grace_timeout):
+                self.grace_queue.remove(token)
+            else:
+                break
+
 
     def promote_to_service(self):
         promoted = False
