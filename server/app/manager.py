@@ -93,6 +93,7 @@ class TokenManager:
                 if(token.renege_status == "PENDING"):
                     if(token.prompt_time - now > self.pending_timeout):
                         self.queues[tier].cancel(token.id)
+                        self.grace_queue.append(token)
 
     def grace_timeout_scan(self):
         now = int(time.time())
