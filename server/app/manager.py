@@ -111,6 +111,7 @@ class TokenManager:
                     if(now - token.prompt_time > self.pending_timeout):
                         cancel_ids.append(token.id)
                         self.grace_queue.append(token)
+                        token.grace_time = now
 
             for id in cancel_ids:
                 self.queues[tier].cancel(token.id)
